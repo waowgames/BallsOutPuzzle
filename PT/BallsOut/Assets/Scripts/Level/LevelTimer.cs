@@ -12,6 +12,11 @@ public sealed class LevelTimer : SingletonMonoBehaviour<LevelTimer>
     /// <summary>Length of the current freeze, used to normalise <see cref="FreezeRemaining"/>.</summary>
     public float FreezeDuration { get; private set; }
 
+    [Tooltip("Levels 1..N (displayed numbers) get the bonus time below.")]
+    [SerializeField, Min(0)] private int earlyLevelCount = 25;
+    [Tooltip("Seconds added to the time limit of the early levels.")]
+    [SerializeField, Min(0f)] private float earlyLevelBonusSeconds = 30f;
+
     private bool running;
     private float freezeRemaining;
 
@@ -21,6 +26,7 @@ public sealed class LevelTimer : SingletonMonoBehaviour<LevelTimer>
         GameEvents.OnLevelStarted += HandleLevelStarted;
         GameEvents.OnLevelCompleted += HandleLevelEnded;
         GameEvents.OnLevelFailed += HandleLevelEnded;
+        GameEvents.OnLevelRevived += HandleLevelRevived;
     }
 
     private void OnDisable()
@@ -29,6 +35,7 @@ public sealed class LevelTimer : SingletonMonoBehaviour<LevelTimer>
         GameEvents.OnLevelStarted -= HandleLevelStarted;
         GameEvents.OnLevelCompleted -= HandleLevelEnded;
         GameEvents.OnLevelFailed -= HandleLevelEnded;
+        GameEvents.OnLevelRevived -= HandleLevelRevived;
     }
 
     private void Update()
@@ -99,6 +106,12 @@ public sealed class LevelTimer : SingletonMonoBehaviour<LevelTimer>
         freezeRemaining = 0f;
     }
 
+    private void HandleLevelRevived(int levelIndex)
+    {
+        freezeRemaining = 0f;
+        running = HasTimeLimit && RemainingSeconds > 0f;
+    }
+
     private void ResetToLimit()
     {
         LevelData data = LevelManager.Instance != null ? LevelManager.Instance.CurrentLevelData : null;
@@ -107,6 +120,11 @@ public sealed class LevelTimer : SingletonMonoBehaviour<LevelTimer>
         // The very first level is played without a clock.
         if (LevelManager.Instance != null && LevelManager.Instance.CurrentLevelIndex == 0)
             limit = 0f;
+
+        // Early levels get extra time so new players are not rushed.
+        if (limit > 0f && LevelManager.Instance != null
+            && LevelManager.Instance.DisplayedLevelNumber <= earlyLevelCount)
+            limit += earlyLevelBonusSeconds;
 
         HasTimeLimit = limit > 0f;
         RemainingSeconds = limit;

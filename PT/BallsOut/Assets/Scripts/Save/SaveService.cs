@@ -7,6 +7,8 @@ public sealed class SaveService : SingletonMonoBehaviour<SaveService>
     private const int CurrentVersion = 1;
     private const string PrimaryKey = "template_save_v1";
     private const string BackupKey = "template_save_v1_backup";
+    /// <summary>Coins a brand-new player starts with.</summary>
+    public const int StartingSoftCurrency = 1000;
 
     private GameSaveData data;
 
@@ -155,7 +157,7 @@ public sealed class SaveService : SingletonMonoBehaviour<SaveService>
         {
             version = CurrentVersion,
             currentLevelIndex = Mathf.Max(0, PlayerPrefs.GetInt("lm_currentLevel", 0)),
-            softCurrency = Mathf.Max(0, PlayerPrefs.GetInt("score", 0)),
+            softCurrency = Mathf.Max(0, PlayerPrefs.GetInt("score", StartingSoftCurrency)),
             musicEnabled = PlayerPrefs.GetInt("BgMusicOn", 1) == 1,
             sfxEnabled = PlayerPrefs.GetInt("SfxOn", 1) == 1,
             vibrationEnabled = PlayerPrefs.GetInt("VibrationOn", 1) == 1

@@ -12,6 +12,7 @@ public static class GameEvents
     public static event Action<int> OnLevelCompleted;
     public static event Action<int> OnLevelFailed;
     public static event Action<int> OnLevelRetried;
+    public static event Action<int> OnLevelRevived;
 
     public static event Action<string> OnScreenOpened;
     public static event Action<string> OnScreenClosed;
@@ -23,6 +24,7 @@ public static class GameEvents
     public static void RaiseLevelCompleted(int index) => OnLevelCompleted?.Invoke(index);
     public static void RaiseLevelFailed(int index) => OnLevelFailed?.Invoke(index);
     public static void RaiseLevelRetried(int index) => OnLevelRetried?.Invoke(index);
+    public static void RaiseLevelRevived(int index) => OnLevelRevived?.Invoke(index);
 
     public static void RaiseScreenOpened(string id) => OnScreenOpened?.Invoke(id);
     public static void RaiseScreenClosed(string id) => OnScreenClosed?.Invoke(id);
@@ -42,6 +44,7 @@ public static class GameEvents
         OnLevelCompleted = null;
         OnLevelFailed = null;
         OnLevelRetried = null;
+        OnLevelRevived = null;
         OnScreenOpened = null;
         OnScreenClosed = null;
         OnPopupOpened = null;

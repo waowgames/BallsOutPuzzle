@@ -83,6 +83,18 @@ internal static class LionMissionAnalytics
         Close();
     }
 
+    /// <summary>Reopens the attempt that just failed after a paid revive.</summary>
+    public static void Revive()
+    {
+        if (isOpen || missionId <= 0) return;
+        isOpen = true;
+        PlayerPrefs.SetInt(OpenMissionKey, missionId);
+        PlayerPrefs.SetFloat(ProgressKey, progress);
+        PlayerPrefs.Save();
+        LionAnalytics.MissionStep(MissionType, missionName, missionId, attempt, GameplayData(),
+            stepName: "revive", isGamePlay: true);
+    }
+
     public static void Abandon()
     {
         if (!isOpen) return;

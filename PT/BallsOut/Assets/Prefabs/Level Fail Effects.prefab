@@ -558,6 +558,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   fadeTime: 0.3
   retryButton: {fileID: 5138347327550414447}
+  reviveCost: 900
+  reviveBonusSeconds: 30
+  reviveButton: {fileID: 0}
+  reviveLabel: {fileID: 0}
+  coinSprite: {fileID: 0}
+  panelExtraHeight: 200
+  retrySpacing: 185
+  retryScaleWithRevive: 0.85
+  retrySecondarySprite: {fileID: 21300000, guid: d42e9f69b4f147d6a02208276997e30b, type: 3}
+  descriptionText: {fileID: 7904349929575577544}
+  reviveDescription: 'You ran out of time!
+
+    Revive for +{0} seconds?'
 --- !u!1 &6951112937763621631
 GameObject:
   m_ObjectHideFlags: 0

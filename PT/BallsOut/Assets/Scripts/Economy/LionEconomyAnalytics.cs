@@ -43,6 +43,9 @@ internal static class LionEconomyAnalytics
     public static void Gifted(string id, int quantity) =>
         LionAnalytics.Economy("tutorial_gift", null, Booster(id, quantity), "tutorial", LionMissionAnalytics.EconomyData());
 
+    public static void Revived(int price) =>
+        LionAnalytics.Economy("revive", Coins(price), new Item("revive", "continue", 1), "level_fail", LionMissionAnalytics.EconomyData());
+
     public static void LevelReward(int amount) =>
         LionAnalytics.Economy("level_reward", null, Coins(amount), "level_complete", LionMissionAnalytics.EconomyData());
 }

@@ -99,6 +99,22 @@ public sealed class LevelManager : SingletonMonoBehaviour<LevelManager>
         LevelFailPopup.ShowIfAvailable();
     }
 
+    /// <summary>
+    /// Continues a failed level from where it stopped (paid revive). The timer gets
+    /// <paramref name="bonusSeconds"/> back before play resumes.
+    /// </summary>
+    public bool ReviveLevel(float bonusSeconds)
+    {
+        if (State != LevelState.Failed)
+            return false;
+
+        LevelTimer.Instance?.AddTime(bonusSeconds);
+        State = LevelState.Playing;
+        LionMissionAnalytics.Revive();
+        GameEvents.RaiseLevelRevived(CurrentLevelIndex);
+        return true;
+    }
+
     /// <summary>Restarts the current level after a fail, or mid-play from the HUD retry button.</summary>
     public void RetryLevel()
     {
