@@ -1,3 +1,4 @@
+using BallsOut;
 using UnityEngine;
 
 /// <summary>
@@ -19,6 +20,9 @@ public sealed class LevelTimer : SingletonMonoBehaviour<LevelTimer>
 
     private bool running;
     private float freezeRemaining;
+    // The clock only starts counting once the player drags the first box of the level.
+    private bool firstMoveMade;
+    private BoxMovementSystem watchedMovement;
 
     private void OnEnable()
     {
@@ -36,6 +40,7 @@ public sealed class LevelTimer : SingletonMonoBehaviour<LevelTimer>
         GameEvents.OnLevelCompleted -= HandleLevelEnded;
         GameEvents.OnLevelFailed -= HandleLevelEnded;
         GameEvents.OnLevelRevived -= HandleLevelRevived;
+        WatchMovement(null);
     }
 
     private void Update()
@@ -57,6 +62,14 @@ public sealed class LevelTimer : SingletonMonoBehaviour<LevelTimer>
         // A running tutorial holds the clock so the player can learn without pressure.
         if (TutorialDirector.HoldsClock)
             return;
+
+        // Wait for the first box swipe before the countdown begins.
+        if (!firstMoveMade)
+        {
+            BallBoxLevelRuntime active = BallBoxLevelRuntime.Active;
+            WatchMovement(active != null ? active.Movement : null);
+            return;
+        }
 
         if (freezeRemaining > 0f)
         {
@@ -91,12 +104,14 @@ public sealed class LevelTimer : SingletonMonoBehaviour<LevelTimer>
     private void HandleLevelLoaded(int levelIndex)
     {
         running = false;
+        firstMoveMade = false;
         ResetToLimit();
     }
 
     private void HandleLevelStarted(int levelIndex)
     {
         ResetToLimit();
+        firstMoveMade = false;
         running = HasTimeLimit;
     }
 
@@ -104,6 +119,25 @@ public sealed class LevelTimer : SingletonMonoBehaviour<LevelTimer>
     {
         running = false;
         freezeRemaining = 0f;
+        WatchMovement(null);
+    }
+
+    private void WatchMovement(BoxMovementSystem movement)
+    {
+        if (watchedMovement == movement)
+            return;
+
+        if (watchedMovement != null)
+            watchedMovement.OnDragBegan -= HandleFirstDrag;
+        watchedMovement = movement;
+        if (watchedMovement != null)
+            watchedMovement.OnDragBegan += HandleFirstDrag;
+    }
+
+    private void HandleFirstDrag(BoxController box)
+    {
+        firstMoveMade = true;
+        WatchMovement(null);
     }
 
     private void HandleLevelRevived(int levelIndex)
