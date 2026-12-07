@@ -14,11 +14,15 @@ public sealed class LevelTimerDisplay : MonoBehaviour
 
     private int shownSeconds = -1;
     private Color shownColor;
+    private CanvasGroup group;
 
     private void Awake()
     {
         if (timerText == null)
             timerText = GetComponentInChildren<TextMeshProUGUI>();
+        group = GetComponent<CanvasGroup>();
+        if (group == null)
+            group = gameObject.AddComponent<CanvasGroup>();
     }
 
     private void OnEnable()
@@ -38,7 +42,14 @@ public sealed class LevelTimerDisplay : MonoBehaviour
             return;
 
         LevelTimer timer = LevelTimer.Instance;
-        if (timer == null || !timer.HasTimeLimit)
+        bool visible = timer != null && timer.HasTimeLimit;
+        // Levels without a time limit (e.g. the first level) hide the clock entirely.
+        if (group != null)
+        {
+            group.alpha = visible ? 1f : 0f;
+            group.blocksRaycasts = visible;
+        }
+        if (!visible)
         {
             SetTime(0, normalColor);
             return;

@@ -178,8 +178,12 @@ public static class TutorialBoard
         return score;
     }
 
-    /// <summary>Finds the clearest first move on the board, or null when no box can move.</summary>
-    public static TutorialMovePlan PlanMove(BallBoxLevelRuntime runtime)
+    /// <summary>
+    /// Finds the clearest move on the board, or null when no box can move.
+    /// <paramref name="exclude"/> skips a box (the one already taught); <paramref name="upwardOnly"/>
+    /// keeps only slides that end higher than the box stands now.
+    /// </summary>
+    public static TutorialMovePlan PlanMove(BallBoxLevelRuntime runtime, BoxController exclude = null, bool upwardOnly = false)
     {
         if (runtime == null || runtime.Board == null) return null;
         TutorialMovePlan best = null, bestMoving = null;
@@ -187,10 +191,11 @@ public static class TutorialBoard
         int bestLength = int.MaxValue, bestMovingLength = int.MaxValue;
         foreach (BoxController box in runtime.Boxes)
         {
-            if (box == null || !box.CanMove || box.IsInTransit) continue;
+            if (box == null || box == exclude || !box.CanMove || box.IsInTransit || box.IsRemoved || box.IsCompleting) continue;
             Dictionary<Vector2Int, Vector2Int> parents = Reachable(runtime, box);
             foreach (Vector2Int origin in parents.Keys)
             {
+                if (upwardOnly && origin.y <= box.Origin.y) continue;
                 int score = Score(runtime, box, origin);
                 int length = PathLength(parents, box.Origin, origin);
                 if (score > bestScore || score == bestScore && length < bestLength)

@@ -1,0 +1,11 @@
+Assets/_Game/Content/GridAndBox/Color_Aqua.asset|Assets/_ART/GridAndBox/Materials/Aqua.mat
+Assets/_Game/Content/GridAndBox/Color_Coral.asset|Assets/_ART/GridAndBox/Materials/Coral.mat
+Assets/_Game/Content/GridAndBox/Color_Emerald.asset|Assets/_ART/GridAndBox/Materials/Emerald.mat
+Assets/_Game/Content/GridAndBox/Color_Lilac.asset|Assets/_ART/GridAndBox/Materials/Lilac.mat
+Assets/_Game/Content/GridAndBox/Color_Saffron.asset|Assets/_ART/GridAndBox/Materials/Saffron.mat
+Assets/_Game/Content/GridAndBox/ReferenceLevels/Color_ReferenceBlack.asset|Assets/_Game/Content/GridAndBox/ReferenceLevels/Ball_ReferenceBlack.mat
+Assets/_Game/Content/GridAndBox/ReferenceLevels/Color_ReferenceBlue.asset|Assets/_Game/Content/GridAndBox/ReferenceLevels/Ball_ReferenceBlue.mat
+Assets/_Game/Content/GridAndBox/ReferenceLevels/Color_ReferenceOrange.asset|Assets/_Game/Content/GridAndBox/ReferenceLevels/Ball_ReferenceOrange.mat
+Assets/_Game/Content/GridAndBox/ReferenceLevels/Color_ReferencePink.asset|Assets/_Game/Content/GridAndBox/ReferenceLevels/Ball_ReferencePink.mat
+Assets/_Game/Content/GridAndBox/ReferenceLevels/Color_ReferenceRed.asset|Assets/_Game/Content/GridAndBox/ReferenceLevels/Ball_ReferenceRed.mat
+Assets/_Game/Content/GridAndBox/ReferenceLevels/Color_ReferenceWhite.asset|Assets/_Game/Content/GridAndBox/ReferenceLevels/Ball_ReferenceWhite.mat

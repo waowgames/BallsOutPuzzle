@@ -104,6 +104,10 @@ public sealed class LevelTimer : SingletonMonoBehaviour<LevelTimer>
         LevelData data = LevelManager.Instance != null ? LevelManager.Instance.CurrentLevelData : null;
         float limit = data != null ? data.TimeLimitSeconds : 0f;
 
+        // The very first level is played without a clock.
+        if (LevelManager.Instance != null && LevelManager.Instance.CurrentLevelIndex == 0)
+            limit = 0f;
+
         HasTimeLimit = limit > 0f;
         RemainingSeconds = limit;
         freezeRemaining = 0f;

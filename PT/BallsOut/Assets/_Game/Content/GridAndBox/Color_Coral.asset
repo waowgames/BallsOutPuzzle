@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: coral
   displayColor: {r: 0.976471, g: 0.988235, b: 1, a: 1}
-  ballMaterial: {fileID: 2100000, guid: da22bcc416e82e24aa44d48e221ec74e, type: 2}
+  ballMaterial: {fileID: 2100000, guid: d2421807392d826468099926ccdf2391, type: 2}
   boxMaterial: {fileID: 2100000, guid: 3a0ac31adc4a4493a37c84ba2889afab, type: 2}
   ballPrefabOverride: {fileID: 0}

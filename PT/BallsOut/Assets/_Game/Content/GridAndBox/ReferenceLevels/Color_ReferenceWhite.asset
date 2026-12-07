@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Color_ReferenceWhite
   m_EditorClassIdentifier: 
   id: referencewhite
-  displayColor: {r: 0.91, g: 0.96, b: 1.0, a: 1}
-  ballMaterial: {fileID: 2100000, guid: fcf8d4e8769f57ea8f0369e7c31e4336, type: 2}
+  displayColor: {r: 0.91, g: 0.96, b: 1, a: 1}
+  ballMaterial: {fileID: 2100000, guid: a8209bb0a96dc594aaa0a04daa8018d8, type: 2}
   boxMaterial: {fileID: 2100000, guid: 4bfa79cdb050551880896f3fc2e1745c, type: 2}
   ballPrefabOverride: {fileID: 0}

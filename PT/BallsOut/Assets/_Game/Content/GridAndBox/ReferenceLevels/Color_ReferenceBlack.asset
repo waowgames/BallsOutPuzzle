@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: referenceblack
   displayColor: {r: 0.2, g: 0.2, b: 0.26, a: 1}
-  ballMaterial: {fileID: 2100000, guid: 9e9ac7b59561533da8a855e4250ef3ec, type: 2}
+  ballMaterial: {fileID: 2100000, guid: 5c0a410c954dfab48a71545762438e31, type: 2}
   boxMaterial: {fileID: 2100000, guid: ce42fe90931d5705a15b4cc1cc782c76, type: 2}
   ballPrefabOverride: {fileID: 0}

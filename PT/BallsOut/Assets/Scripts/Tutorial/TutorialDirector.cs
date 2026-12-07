@@ -7,12 +7,13 @@ using UnityEngine;
 /// <summary>
 /// Runs the in-game tutorials. Boots itself (Resources/TutorialConfig) and watches for a level
 /// being played, then walks through whatever the player has not learned yet:
-///   1. First level: drag a box under matching balls, watch it fill, clear every box to win.
+///   1. First level: one guided drag of a box under matching balls, then just the hand
+///      sliding a second box upward (no shade, no text).
 ///   2. The first time a mechanic appears: arrow boxes, two-layer boxes, ice, locks, chains,
-///      stones, feeder tubes, the conveyor and the timer.
-///   3. The level a booster unlocks: one free use, shown button first, then its target.
-/// Tutorials are mandatory: while one runs, the clock is held, the shade blocks every touch
-/// but the spotlit one, and only the box being taught can be dragged.
+///      stones, feeder tubes, the conveyor and the timer - a quick card that moves on by itself.
+///   3. The level a booster unlocks: one free use, and its button spotlit for a moment.
+/// Only the first-level drag waits for the player; every other step shows for
+/// <see cref="TutorialConfig.autoAdvanceSeconds"/> and goes, with no tap to continue.
 /// </summary>
 public sealed class TutorialDirector : MonoBehaviour
 {
@@ -31,9 +32,6 @@ public sealed class TutorialDirector : MonoBehaviour
     private BoardGrid board;
     private Coroutine flow;
     private bool holding;
-    private int taps;
-    private int boosterUses;
-    private string lastUsedBooster;
     private readonly List<Action> cleanups = new List<Action>();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -55,26 +53,12 @@ public sealed class TutorialDirector : MonoBehaviour
         instance.config = config;
     }
 
-    private void OnEnable() => BoosterUIManager.OnBoosterUsed += HandleBoosterUsed;
-
-    private void OnDisable()
-    {
-        BoosterUIManager.OnBoosterUsed -= HandleBoosterUsed;
-        Abort();
-    }
+    private void OnDisable() => Abort();
 
     private void OnDestroy()
     {
         if (instance == this) instance = null;
     }
-
-    private void HandleBoosterUsed(string id)
-    {
-        lastUsedBooster = id;
-        boosterUses++;
-    }
-
-    private void HandleTap() => taps++;
 
     // ---------------- Level watch ----------------
 
@@ -116,22 +100,13 @@ public sealed class TutorialDirector : MonoBehaviour
 
         yield return MechanicIntros();
 
-        // Boosters wait until they would actually do something, then teach themselves.
-        while (true)
+        // Newly unlocked boosters: a quick look at the button, nothing to press.
+        foreach (BoosterInfo booster in BoosterUIManager.GetBoosters())
         {
-            bool pending = false;
-            foreach (BoosterInfo booster in BoosterUIManager.GetBoosters())
-            {
-                if (booster.Button == null || !booster.Button.gameObject.activeInHierarchy) continue;
-                if (level < booster.UnlockLevel || IsDone(BoosterPrefix + booster.Id)) continue;
-                pending = true;
-                if (!CanUseBooster(booster)) continue;
-                yield return BoosterTutorial(booster);
-                yield return WaitUntilCalm(0.3f);
-            }
-            if (!pending) break;
-            yield return Wait(1f);
+            if (booster.Button == null || !booster.Button.gameObject.activeInHierarchy) continue;
+            if (level < booster.UnlockLevel || IsDone(BoosterPrefix + booster.Id)) continue;
             yield return WaitUntilCalm(0f);
+            yield return BoosterTutorial(booster);
         }
         flow = null;
     }
@@ -150,31 +125,43 @@ public sealed class TutorialDirector : MonoBehaviour
             yield return DragStep(plan, box => placed = box);
         }
 
-        if (placed != null)
-        {
-            LionMissionAnalytics.TutorialStep();
-            yield return FillStep(placed);
-        }
-        else
+        if (placed == null)
         {
             // No legal move to demonstrate: explain in words.
             yield return InfoStep(config.dragText, null);
         }
+        else
+        {
+            // Second box: only the hand, showing it slides up under the balls.
+            yield return Wait(0.5f);
+            BoxController second = null;
+            attempts = 0;
+            while (second == null && attempts++ < 6)
+            {
+                TutorialMovePlan plan = TutorialBoard.PlanMove(runtime, placed, upwardOnly: true)
+                                        ?? TutorialBoard.PlanMove(runtime, placed);
+                if (plan == null || !plan.Moves) break;
+                yield return DragStep(plan, box => second = box, handOnly: true);
+            }
+        }
 
-        LionMissionAnalytics.TutorialStep();
-        yield return InfoStep(config.winText, null, RemainingBoxHoles());
         MarkDone(FirstLevelId);
         LionMissionAnalytics.TutorialStep();
         EndTutorial();
     }
 
-    private IEnumerator DragStep(TutorialMovePlan plan, Action<BoxController> onPlaced)
+    private IEnumerator DragStep(TutorialMovePlan plan, Action<BoxController> onPlaced, bool handOnly = false)
     {
         BoxController box = plan.Box;
         BoardDragInput.DragGate = candidate => candidate == box;
-        overlay.SetDim(1f);
+        overlay.SetDim(handOnly ? 0f : 1f);
         overlay.PassThroughHoles = false;
-        if (plan.Moves)
+        if (handOnly)
+        {
+            overlay.SetHoles();
+            overlay.Hand.PlayDrag(() => TutorialBoard.ScreenPath(board, plan));
+        }
+        else if (plan.Moves)
         {
             Vector2Int target = plan.Target;
             overlay.SetHoles(
@@ -187,7 +174,7 @@ public sealed class TutorialDirector : MonoBehaviour
             overlay.SetHoles(new TutorialHole(() => TutorialBoard.DropZoneRect(board, box, box.Origin)));
             overlay.Hand.PlayTap(() => TutorialBoard.BoxPoint(box));
         }
-        overlay.SetText(config.dragText);
+        overlay.SetText(handOnly ? null : config.dragText);
         overlay.ShowContinue(false);
         GameHaptics.Light();
 
@@ -227,41 +214,6 @@ public sealed class TutorialDirector : MonoBehaviour
             GameHaptics.Warning();
             yield return Wait(0.25f);
         }
-    }
-
-    private IEnumerator FillStep(BoxController box)
-    {
-        BoardDragInput.DragGate = _ => false;
-        Vector2Int origin = box.Origin;
-        overlay.Hand.Stop();
-        overlay.SetHoles(new TutorialHole(() => TutorialBoard.DropZoneRect(board, box, origin, 2.4f)));
-        overlay.SetText(config.fillText);
-        overlay.ShowContinue(false);
-
-        // Let the first balls pour in before offering to move on.
-        int startFill = box.CurrentFill;
-        float elapsed = 0f;
-        while (elapsed < 3.5f)
-        {
-            elapsed += Time.unscaledDeltaTime;
-            bool enoughShown = box.CurrentFill - startFill >= 6 || box.IsCompleting || box.IsRemoved;
-            if (enoughShown && elapsed >= config.minReadSeconds + 0.6f) break;
-            yield return null;
-        }
-        yield return WaitForTap();
-    }
-
-    private TutorialHole[] RemainingBoxHoles()
-    {
-        var holes = new List<TutorialHole>();
-        foreach (BoxController box in runtime.Boxes)
-        {
-            if (box == null || box.IsRemoved || box.IsCompleting) continue;
-            BoxController captured = box;
-            holes.Add(new TutorialHole(() => TutorialBoard.BoxRect(captured), padding: 10f));
-            if (holes.Count == 4) break;
-        }
-        return holes.ToArray();
     }
 
     // ---------------- Mechanics ----------------
@@ -356,7 +308,7 @@ public sealed class TutorialDirector : MonoBehaviour
 
     private IEnumerator BoosterTutorial(BoosterInfo booster)
     {
-        // The free use is handed out once, and topped up if it was spent before the lesson ended.
+        // The free use is handed out once (topped up if the intro was cut short and it was already spent).
         if (!IsDone(BoosterGiftPrefix + booster.Id) ||
             SaveService.Instance != null && SaveService.Instance.GetBoosterCount(booster.Id) <= 0)
         {
@@ -367,91 +319,13 @@ public sealed class TutorialDirector : MonoBehaviour
         BeginTutorial();
         BoardDragInput.DragGate = _ => false;
         var button = (RectTransform)booster.Button.transform;
-        ITargetedBooster targeted = booster.Button.GetComponent<ITargetedBooster>();
-        int usesBefore = boosterUses;
-        bool Used() => boosterUses != usesBefore && lastUsedBooster == booster.Id;
-        bool Picking() => BoosterTargetingUI.Instance != null && BoosterTargetingUI.Instance.IsPicking;
         string name = string.IsNullOrEmpty(booster.DisplayName) ? booster.Id : booster.DisplayName;
         string text = string.Format(config.boosterUnlockText, name, booster.Description);
-
-        while (!Used())
-        {
-            // Step 1: tap the booster button.
-            overlay.SetDim(1f);
-            overlay.PassThroughHoles = true;
-            overlay.SetHoles(new TutorialHole(() => TutorialBoard.UIRect(button), circle: true, padding: 8f));
-            overlay.SetText(text, booster.Icon);
-            overlay.ShowContinue(false);
-            overlay.Hand.PlayTap(() => TutorialBoard.UICenter(button));
-            GameHaptics.Light();
-
-            while (!Used() && !Picking())
-            {
-                if (!CanUseBooster(booster))
-                {
-                    // Nothing for it to act on right now: try again later in the level.
-                    EndTutorial();
-                    yield break;
-                }
-                yield return null;
-            }
-            if (Used() || targeted == null) break;
-
-            // Step 2 (hammer, magnet): the picker dims the board itself; point at one box.
-            BoxController pick = BestPick(booster);
-            overlay.SetDim(0f);
-            overlay.SetText(null);
-            if (pick != null)
-            {
-                overlay.SetHoles(new TutorialHole(() => TutorialBoard.BoxRect(pick)));
-                overlay.Hand.PlayTap(() => TutorialBoard.BoxPoint(pick));
-            }
-            else
-            {
-                overlay.SetHoles(RemainingBoxHoles());
-                overlay.PassThroughHoles = true;
-                overlay.Hand.Stop();
-            }
-            while (!Used() && Picking()) yield return null;
-            // Picking was cancelled without a pick: back to the button.
-        }
-
+        yield return InfoStep(text, booster.Icon,
+            new TutorialHole(() => TutorialBoard.UIRect(button), circle: true, padding: 8f));
         MarkDone(BoosterPrefix + booster.Id);
         LionMissionAnalytics.TutorialStep();
-        overlay.Hand.Stop();
-        overlay.SetText(null);
-        yield return Wait(0.35f);
         EndTutorial();
-    }
-
-    private bool CanUseBooster(BoosterInfo booster)
-    {
-        if (booster.Button == null || !booster.Button.gameObject.activeInHierarchy) return false;
-        if (LevelManager.Instance == null || LevelManager.Instance.State != LevelState.Playing) return false;
-        if (BoosterTargetingUI.Instance != null && BoosterTargetingUI.Instance.IsPicking) return true;
-        IBoosterAvailability availability = booster.Button.GetComponent<IBoosterAvailability>();
-        return availability == null || availability.CanUseBooster();
-    }
-
-    // The box the hand suggests: one the booster can act on, with the most still to fill.
-    private BoxController BestPick(BoosterInfo booster)
-    {
-        Func<BoxController, bool> canPick = null;
-        if (booster.Button.GetComponent<HammerBooster>() != null) canPick = runtime.CanSmash;
-        else if (booster.Button.GetComponent<MagnetBooster>() != null) canPick = runtime.CanMagnetize;
-        BoxController best = null;
-        int bestRemaining = -1;
-        foreach (BoxController box in runtime.Boxes)
-        {
-            if (box == null || box.IsRemoved || canPick != null && !canPick(box)) continue;
-            int remaining = box.Capacity - box.CurrentFill;
-            if (remaining > bestRemaining)
-            {
-                best = box;
-                bestRemaining = remaining;
-            }
-        }
-        return best;
     }
 
     // ---------------- Steps ----------------
@@ -465,17 +339,7 @@ public sealed class TutorialDirector : MonoBehaviour
         overlay.Hand.Stop();
         overlay.ShowContinue(false);
         GameHaptics.Light();
-        yield return Wait(config.minReadSeconds);
-        yield return WaitForTap();
-    }
-
-    private IEnumerator WaitForTap()
-    {
-        overlay.ShowContinue(true);
-        int start = taps;
-        while (taps == start) yield return null;
-        overlay.ShowContinue(false);
-        GameHaptics.Light();
+        yield return Wait(config.autoAdvanceSeconds);
     }
 
     private void BeginTutorial()
@@ -483,7 +347,6 @@ public sealed class TutorialDirector : MonoBehaviour
         if (overlay == null)
         {
             overlay = TutorialOverlay.Create(config, transform);
-            overlay.OnTapped += HandleTap;
         }
         holding = true;
         BoardDragInput.DragGate = _ => false;

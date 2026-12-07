@@ -156,29 +156,46 @@ Shader "Money Design/Soft Plastic"
                 color = lerp(color, half3(1, 1, 1), shine);
                 #endif
                 #if defined(_BOX_GLASS)
-                // The same tray mesh supplies the bright lip, dark well, and fake top bevel.
+                // One continuous well: bright lip -> inner walls darkening toward the floor -> a
+                // dark floor with soft contact shadow. No highlight inside the well, so it never
+                // reads as a second box nested inside the first.
+                // Mesh rings: base to 0.024, outer wall to 0.266, lip at 0.29, inner wall 0.266
+                // down to 0.084, floor chamfer to the floor at 0.06.
                 float4 box = UNITY_ACCESS_INSTANCED_PROP(PerBox, _BoxBounds);
-                half topGlow = 1 - smoothstep(0.10, 0.40, abs(box.w - input.positionOS.z));
-                half leftShade = 1 - smoothstep(0.10, 0.27, abs(input.positionOS.x - box.x));
-                half bottomGlow = 1 - smoothstep(0.10, 0.30, abs(input.positionOS.z - box.z));
-                half wellDepth = saturate(abs(input.positionOS.z - box.z) / max(abs(box.w - box.z), 0.01));
-                half3 inner = _InnerColor.rgb * lerp(1.12, 0.72, wellDepth);
-                inner = lerp(inner, _BaseColor.rgb, topGlow * _InnerHighlight);
-                inner *= 1 - 0.18 * leftShade + 0.08 * bottomGlow;
-                half floorFace = (1 - smoothstep(0.061, 0.075, input.positionOS.y)) * flatTop;
-                half outerEdge = min(min(abs(input.positionOS.x - box.x), abs(box.y - input.positionOS.x)),
-                    min(abs(input.positionOS.z - box.z), abs(box.w - input.positionOS.z)));
-                half innerWall = step(0.05, outerEdge) * (1 - flatTop) *
-                    smoothstep(0.075, 0.10, input.positionOS.y) *
-                    (1 - smoothstep(0.25, 0.28, input.positionOS.y));
-                half wallHeight = smoothstep(0.084, 0.266, input.positionOS.y);
-                half3 wallColor = lerp(_InnerColor.rgb * 0.65, _BaseColor.rgb, wallHeight * wallHeight);
-                color = lerp(color, wallColor, innerWall * 0.85);
-                color = lerp(color, inner, floorFace);
-                // Mesh rings: base to 0.084, wall to 0.266, bright lip to 0.29.
-                half wall = smoothstep(0.084, 0.105, input.positionOS.y) *
-                    (1 - smoothstep(0.245, 0.266, input.positionOS.y));
-                color += wall * rim * lerp(_BaseColor.rgb, half3(1, 1, 1), 0.5) * 0.18;
+                float3 p = input.positionOS;
+                half dLeft = abs(p.x - box.x), dRight = abs(box.y - p.x);
+                half dNear = abs(p.z - box.z), dFar = abs(box.w - p.z);
+                half outerEdge = min(min(dLeft, dRight), min(dNear, dFar));
+                half insideWell = step(0.05, outerEdge);
+                // The interior is lifted toward the box colour so the well stays readable, not black.
+                half3 interior = lerp(_InnerColor.rgb, _BaseColor.rgb, 0.24);
+                half3 wallTop = lerp(interior, _BaseColor.rgb, 0.66);
+
+                // Inner walls and the floor chamfer: a height gradient with a dark contact crease.
+                half wallT = saturate((p.y - 0.06) / 0.206);
+                half3 wallColor = lerp(interior * 0.72, wallTop, wallT * wallT * (3 - 2 * wallT));
+                // Walls facing the key light catch a little more of it; walls in shadow fall off.
+                half2 wallDir = normal.xz / max(length(normal.xz), 0.001);
+                half wallLit = saturate(dot(wallDir, normalize(light.xz)) * 0.5 + 0.5);
+                wallColor *= lerp(0.88, 1.05, wallLit);
+                // The lip's inner bevel (0.056..0.08 from the bounds) joins the wall, so the lip ends
+                // in one soft edge instead of a second bright line framing the well.
+                half innerWall = (1 - flatTop) * smoothstep(0.058, 0.076, outerEdge);
+
+                // Floor: the well's darkest broad area, shadowed under the far and left walls
+                // (the key comes from the upper left) with a gentle occlusion along every edge.
+                half floorFace = (1 - smoothstep(0.19, 0.2, p.y)) * flatTop * insideWell;
+                half castShadow = max(1 - smoothstep(0.10, 0.34, dFar), 1 - smoothstep(0.10, 0.26, dLeft));
+                half edgeOcclusion = 1 - smoothstep(0.10, 0.22, outerEdge);
+                half3 floorColor = interior * (0.96 + 0.06 * _InnerHighlight) *
+                    (1 - 0.13 * castShadow) * (1 - 0.08 * edgeOcclusion);
+
+                color = lerp(color, wallColor, innerWall);
+                color = lerp(color, floorColor, floorFace);
+                // Grazing rim light only on the outside walls, never inside the well.
+                half outerWall = (1 - insideWell) * smoothstep(0.03, 0.06, p.y) *
+                    (1 - smoothstep(0.245, 0.266, p.y));
+                color += outerWall * rim * lerp(_BaseColor.rgb, half3(1, 1, 1), 0.5) * 0.18;
                 return half4(color, 1);
                 #else
                 return half4(color, 1);

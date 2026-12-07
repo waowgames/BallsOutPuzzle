@@ -38,15 +38,13 @@ public sealed class TutorialConfig : ScriptableObject
     [Min(0f)] public float holePadding = 22f;
 
     [Header("Timing")]
-    [Tooltip("An info step accepts the continue tap only after this long, so nobody skips it by accident.")]
-    [Min(0f)] public float minReadSeconds = 0.9f;
+    [Tooltip("How long an info step (mechanic or booster intro) stays up before moving on by itself.")]
+    [Min(0.2f)] public float autoAdvanceSeconds = 1f;
     [Tooltip("Delay after the level is ready before the first tutorial step.")]
     [Min(0f)] public float startDelay = 0.45f;
 
     [Header("Texts - First Level")]
     [TextArea] public string dragText = "Drag the box under the balls of the <hl>same color</hl>!";
-    [TextArea] public string fillText = "Matching balls drop into the box.\nFill it up to <hl>clear</hl> it!";
-    [TextArea] public string winText = "Clear <hl>every box</hl> to win the level!";
     [TextArea] public string tapToContinue = "Tap to continue";
 
     [Header("Texts - Mechanics")]
@@ -62,7 +60,7 @@ public sealed class TutorialConfig : ScriptableObject
 
     [Header("Texts - Boosters")]
     [Tooltip("{0} = booster name, {1} = booster description.")]
-    [TextArea] public string boosterUnlockText = "<size=125%><hl>{0}</hl> unlocked!</size>\n{1}\nHere's one for <hl>free</hl>. Tap to use it!";
+    [TextArea] public string boosterUnlockText = "<size=125%><hl>{0}</hl> unlocked!</size>\n{1}\nYou got one for <hl>free</hl>!";
     [TextArea] public string boosterPickText = "Tap this box!";
 
     public string Format(string text)

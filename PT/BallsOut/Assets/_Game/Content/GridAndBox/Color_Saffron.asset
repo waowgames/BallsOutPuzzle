@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: saffron
   displayColor: {r: 1, g: 0.84, b: 0, a: 1}
-  ballMaterial: {fileID: 2100000, guid: 456fc52ba75fcfb4c9cfd96917a0a0a6, type: 2}
+  ballMaterial: {fileID: 2100000, guid: 52c6e99072599de41845b8a8529e3935, type: 2}
   boxMaterial: {fileID: 2100000, guid: 5bfc566e015843418f9c3c1bb04700a0, type: 2}
   ballPrefabOverride: {fileID: 0}
