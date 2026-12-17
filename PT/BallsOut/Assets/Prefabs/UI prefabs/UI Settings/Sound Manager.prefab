@@ -144,6 +144,7 @@ MonoBehaviour:
   backdrop: {fileID: 1600108551049746622}
   playOnEnable: 1
   deactivateOwnerAfterClose: 1
+  pausesGameplay: 1
   openDuration: 0.28
   closeDuration: 0.18
   stagger: 0.04

@@ -15,6 +15,8 @@ public sealed class UIPanelTransition : MonoBehaviour
     [Header("Behaviour")]
     [SerializeField] private bool playOnEnable;
     [SerializeField] private bool deactivateOwnerAfterClose;
+    [Tooltip("While this panel is active the level timer and gameplay are paused (e.g. Settings).")]
+    [SerializeField] private bool pausesGameplay;
 
     [Header("Timing")]
     [SerializeField, Min(0.01f)] private float openDuration = 0.20f;
@@ -31,12 +33,18 @@ public sealed class UIPanelTransition : MonoBehaviour
 
     private void OnEnable()
     {
+        if (pausesGameplay && UIManager.Instance != null)
+            UIManager.Instance.SetGameplayBlocked(this, true);
+
         if (playOnEnable)
             PlayOpen();
     }
 
     private void OnDisable()
     {
+        if (pausesGameplay && UIManager.Instance != null)
+            UIManager.Instance.SetGameplayBlocked(this, false);
+
         KillActiveSequence();
     }
 

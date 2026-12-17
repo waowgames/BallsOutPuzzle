@@ -308,19 +308,24 @@ public sealed class TutorialDirector : MonoBehaviour
 
     private IEnumerator BoosterTutorial(BoosterInfo booster)
     {
-        // The free use is handed out once (topped up if the intro was cut short and it was already spent).
-        if (!IsDone(BoosterGiftPrefix + booster.Id) ||
-            SaveService.Instance != null && SaveService.Instance.GetBoosterCount(booster.Id) <= 0)
+        // The first gift is handed out once; if the intro was cut short and the gift was already
+        // spent, one more is topped up so the lesson can still be played.
+        int giftAmount = Mathf.Max(1, config.boosterGiftAmount);
+        if (!IsDone(BoosterGiftPrefix + booster.Id))
+        {
+            BoosterUIManager.GrantFree(booster.Id, giftAmount);
+            MarkDone(BoosterGiftPrefix + booster.Id);
+        }
+        else if (SaveService.Instance != null && SaveService.Instance.GetBoosterCount(booster.Id) <= 0)
         {
             BoosterUIManager.GrantFree(booster.Id, 1);
-            MarkDone(BoosterGiftPrefix + booster.Id);
         }
 
         BeginTutorial();
         BoardDragInput.DragGate = _ => false;
         var button = (RectTransform)booster.Button.transform;
         string name = string.IsNullOrEmpty(booster.DisplayName) ? booster.Id : booster.DisplayName;
-        string text = string.Format(config.boosterUnlockText, name, booster.Description);
+        string text = string.Format(config.boosterUnlockText, name, booster.Description, giftAmount);
         yield return InfoStep(text, booster.Icon,
             new TutorialHole(() => TutorialBoard.UIRect(button), circle: true, padding: 8f));
         MarkDone(BoosterPrefix + booster.Id);

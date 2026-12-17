@@ -46,6 +46,20 @@ internal static class LionEconomyAnalytics
     public static void Revived(int price) =>
         LionAnalytics.Economy("revive", Coins(price), new Item("revive", "continue", 1), "level_fail", LionMissionAnalytics.EconomyData());
 
+    public static void RevivedFree() =>
+        LionAnalytics.Economy("free_revive", null, new Item("revive", "continue", 1), "level_fail", LionMissionAnalytics.EconomyData());
+
+    public static void RevivedWithAd() =>
+        LionAnalytics.Economy("rv_revive", null, new Item("revive", "continue", 1), "level_fail", LionMissionAnalytics.EconomyData());
+
+    public static void BoosterFromAd(string id, int quantity, string placement) =>
+        LionAnalytics.Economy("rv_" + BoosterName(id), null, Booster(id, quantity), placement, LionMissionAnalytics.EconomyData());
+
+    /// <summary>What a rewarded video pays out, for the ad's own analytics.</summary>
+    public static Reward ReviveAdReward() => new Reward("revive", "continue", 1);
+
+    public static Reward BoosterAdReward(string id, int quantity) => new Reward(BoosterName(id), "power_up", quantity);
+
     public static void LevelReward(int amount) =>
         LionAnalytics.Economy("level_reward", null, Coins(amount), "level_complete", LionMissionAnalytics.EconomyData());
 }

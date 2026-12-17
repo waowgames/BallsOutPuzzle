@@ -150,7 +150,10 @@ public sealed class BoosterUIManager : MonoBehaviour
         [SerializeField] private string displayName = string.Empty;
         [SerializeField, TextArea] private string description = string.Empty;
         [SerializeField] private Sprite icon;
-        [SerializeField, Min(1)] private int purchaseAmount = 1;
+        [Tooltip("Boosters are sold in packs: one coin purchase gives this many.")]
+        [SerializeField, Min(1)] private int purchaseAmount = 3;
+        [Tooltip("How many one rewarded video gives. 0 hides the watch-ad option.")]
+        [SerializeField, Min(0)] private int adRewardAmount = 1;
 
         [Header("Purchase UI")]
         [SerializeField] private GameObject purchaseContainer;
@@ -377,8 +380,8 @@ public sealed class BoosterUIManager : MonoBehaviour
 
         private void OpenPurchasePopup()
         {
-            var offer = new BoosterOffer(displayName, description, icon, purchaseAmount, price, ResolveId());
-            BoosterPurchasePopup.ShowIfAvailable(offer, () => TryPurchase(LionEconomyAnalytics.BoosterPopup));
+            var offer = new BoosterOffer(displayName, description, icon, purchaseAmount, price, ResolveId(), adRewardAmount);
+            BoosterPurchasePopup.ShowIfAvailable(offer, () => TryPurchase(LionEconomyAnalytics.BoosterPopup), GrantFromAd);
         }
 
         private bool TryPurchase(string placement)
@@ -393,6 +396,12 @@ public sealed class BoosterUIManager : MonoBehaviour
 
             Refresh();
             return false;
+        }
+
+        private void GrantFromAd(int amount)
+        {
+            if (amount > 0)
+                GrantBooster(amount);
         }
 
         private int LoadOwnedCount()

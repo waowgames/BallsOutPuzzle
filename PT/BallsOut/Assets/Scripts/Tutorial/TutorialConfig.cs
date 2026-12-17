@@ -59,8 +59,10 @@ public sealed class TutorialConfig : ScriptableObject
     [TextArea] public string timerText = "Beat the clock! Clear all boxes <hl>before time runs out</hl>.";
 
     [Header("Texts - Boosters")]
-    [Tooltip("{0} = booster name, {1} = booster description.")]
-    [TextArea] public string boosterUnlockText = "<size=125%><hl>{0}</hl> unlocked!</size>\n{1}\nYou got one for <hl>free</hl>!";
+    [Tooltip("{0} = booster name, {1} = description, {2} = how many were gifted.")]
+    [TextArea] public string boosterUnlockText = "<size=125%><hl>{0}</hl> unlocked!</size>\n{1}\nYou got <hl>{2} for free</hl>!";
+    [Tooltip("How many of a booster the player gets for free when it unlocks.")]
+    [Min(1)] public int boosterGiftAmount = 2;
     [TextArea] public string boosterPickText = "Tap this box!";
 
     public string Format(string text)

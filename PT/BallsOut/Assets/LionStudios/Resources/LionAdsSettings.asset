@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   enableLionAds: 1
   enableBidSmart: 0
-  standardRewardedAdUnitAndroid: 
+  standardRewardedAdUnitAndroid: 30418f14e34c3ff0
   standardInterstitialAdUnitAndroid: 
   bannerAdUnitIdAndroid: 
   standardRewardedAdUnitIOS: 
