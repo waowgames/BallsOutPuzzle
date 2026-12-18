@@ -13,9 +13,16 @@ namespace BallsOut
         private const int RimTopMaterial = 2;
         private const int DepotFloorMaterial = 4;
         private const float NeckRadius = 0.42f;
-        // How far a bar runs past its last cell: under the frame, or just under a pocket wall's slat.
+        // How far a bar runs past its last cell: under the frame, or as far as a pocket wall's flat top.
         private const float FrameTuck = 0.15f;
-        private const float PostTuck = 0.03f;
+        private const float PostTuck = BoardRimMesh.LipWidth;
+        // How far a pocket wall follows the bars it turns into, and where a bar's rounded back starts.
+        private const float WallTurn = 0.2f;
+        private const float DividerBack = 0.24f;
+        // The dark joint between the top row of tiles and the wall behind it. It stands just in front of
+        // the wall and above the depot floor (0.13), whose front edge would otherwise show as a line.
+        private const float JointHeight = 0.19f;
+        private const float JointInset = 0.006f;
         private const int NeckSteps = 10;
         private const string ShadowName = "Board Shadow";
         private const float ShadowPixelsPerCell = 12f;
@@ -98,6 +105,9 @@ namespace BallsOut
             BuildPocketWalls();
             BoardRimMesh.Append(rimEdges, BoardRimMesh.Post, level.macroCellSize, vertices, normals, triangles);
             rimEdges.Clear();
+            BuildPocketWallEnds();
+            BoardRimMesh.Append(rimEdges, BoardRimMesh.Post, level.macroCellSize, vertices, normals, triangles);
+            rimEdges.Clear();
             BuildReservoirDividers();
             if (level.HasConveyor) BuildConveyorSlats();
             BoardRimMesh.Append(rimEdges, BoardRimMesh.Slat, level.macroCellSize, vertices, normals, triangles);
@@ -172,7 +182,19 @@ namespace BallsOut
                     if (!Board(x, y - 1)) Rail(P(right, bottom), P(left, bottom));
                     bool joinsDepot = y == level.lowerGridHeight - 1 && Depot(x, 0);
                     if (!Board(x, y + 1) && !joinsDepot) Rail(P(left, top), P(right, top));
+                    if (!Lower(x, y + 1)) WallJoint(x, y);
                 }
+        }
+
+        // Covers the foot of the lit wall above a cell, so the gap over its tile is as dark as the
+        // joints between tiles.
+        private void WallJoint(int x, int y)
+        {
+            float s = level.macroCellSize;
+            float left = x * s, right = left + s;
+            float z = (y + 1 - JointInset) * s;
+            Vector3 lift = Vector3.up * (JointHeight * s);
+            Quad(FrameFloorMaterial, P(left, z), P(left, z) + lift, P(right, z) + lift, P(right, z));
         }
 
         // A pocket is reservoir floor sunk into the grid's top row, from the row's bottom edge up.
@@ -185,7 +207,10 @@ namespace BallsOut
             {
                 if (!Pocket(x, y)) continue;
                 float left = x * s, right = left + s;
-                Floor(DepotFloorMaterial, left, right, bottom, top, level.DepotFloorHeight);
+                // Stops inside a wall to the grid, whose leaning lip would let the floor's edge through.
+                float inset = BallMicroGrid.PocketWall * 0.5f * s;
+                Floor(DepotFloorMaterial, left + (Lower(x - 1, y) ? inset : 0f),
+                    right - (Lower(x + 1, y) ? inset : 0f), bottom, top, level.DepotFloorHeight);
                 if (!Board(x - 1, y)) Rail(P(left, bottom), P(left, top));
                 if (!Board(x + 1, y)) Rail(P(right, top), P(right, bottom));
                 if (!Board(x, y - 1)) Rail(P(right, bottom), P(left, bottom));
@@ -341,8 +366,8 @@ namespace BallsOut
             float s = level.macroCellSize;
             float z = level.DepotBottom;
             int top = level.lowerGridHeight - 1;
-            // Ends stop mid-frame so each cap hides inside it as a clean T; beside a pocket they
-            // end inside the pocket's post, whose top is flush with theirs, so they read as one piece.
+            // Ends stop mid-frame so each cap hides inside it as a clean T; at a pocket's wall they
+            // end inside its flat top, which is flush with theirs, so they read as one piece.
             // The bar's lip faces the grid, so its body sits on the reservoir side of the seam.
             for (int x = 0; x < level.macroGridWidth; x++)
             {
@@ -360,26 +385,57 @@ namespace BallsOut
                 if (!Pocket(x, top) || !Lower(x, top - 1)) continue;
                 bool joinsLeft = Pocket(x - 1, top) && Lower(x - 1, top - 1);
                 bool joinsRight = Pocket(x + 1, top) && Lower(x + 1, top - 1);
-                float left = x * s - (joinsLeft ? 0f : Lower(x - 1, top) ? PostTuck * s : FrameTuck * s);
-                float right = (x + 1) * s + (joinsRight ? 0f : Lower(x + 1, top) ? PostTuck * s : FrameTuck * s);
+                float left = x * s - (joinsLeft ? 0f : Lower(x - 1, top) ? -PostTuck * s : FrameTuck * s);
+                float right = (x + 1) * s + (joinsRight ? 0f : Lower(x + 1, top) ? -PostTuck * s : FrameTuck * s);
                 Rail(P(left, floor), P(right, floor));
             }
         }
 
-        // The post between a pocket and the grid cell beside it. Both ends sink into the bars they
-        // join (the pocket's floor bar below, the reservoir's divider above).
+        // The wall between a pocket and the grid cell beside it. Its face is on the cell boundary and
+        // its body on the pocket's side, like the bars'. It turns the corner into the pocket's floor
+        // bar below and the reservoir's divider above, so the lip runs on unbroken.
         private void BuildPocketWalls()
         {
-            float s = level.macroCellSize;
             int top = level.lowerGridHeight - 1;
-            float from = level.PocketFloorZ + FrameTuck * s, to = level.DepotBottom + FrameTuck * s;
             for (int boundary = 1; boundary < level.macroGridWidth; boundary++)
             {
-                bool leftPocket = Pocket(boundary - 1, top), rightPocket = Pocket(boundary, top);
-                if (leftPocket == rightPocket) continue;
-                if (!Lower(leftPocket ? boundary : boundary - 1, top)) continue;
-                Rail(P(boundary * s, from), P(boundary * s, to));
+                if (!PocketWall(boundary, out int pocket, out int grid)) continue;
+                float side = grid > pocket ? 1f : -1f;
+                float s = level.macroCellSize, x = boundary * s;
+                float bottom = level.PocketFloorZ, divider = level.DepotBottom;
+                bool joinsFloor = Lower(pocket, top - 1), joinsDivider = Depot(grid, 0);
+                // Without a bar to turn into, the end tucks under the frame instead.
+                Vector3 low = P(x, joinsFloor ? bottom : bottom - FrameTuck * s);
+                Vector3 high = P(x, joinsDivider ? divider : divider + FrameTuck * s);
+                if (joinsFloor) WallRail(P(x - side * WallTurn * s, bottom), low, side);
+                WallRail(low, high, side);
+                if (joinsDivider) WallRail(high, P(x + side * WallTurn * s, divider), side);
             }
+        }
+
+        // Carries the pocket side of the wall on along the divider's end, up to its rounded back.
+        private void BuildPocketWallEnds()
+        {
+            float s = level.macroCellSize, z = level.DepotBottom;
+            for (int boundary = 1; boundary < level.macroGridWidth; boundary++)
+                if (PocketWall(boundary, out int pocket, out int grid) && Depot(grid, 0))
+                    WallRail(P(boundary * s, z), P(boundary * s, z + DividerBack * s), grid > pocket ? 1f : -1f);
+        }
+
+        private bool PocketWall(int boundary, out int pocket, out int grid)
+        {
+            int top = level.lowerGridHeight - 1;
+            bool left = Pocket(boundary - 1, top);
+            pocket = left ? boundary - 1 : boundary;
+            grid = left ? boundary : boundary - 1;
+            return Pocket(pocket, top) && Lower(grid, top);
+        }
+
+        // Rails keep their body on the left of their direction; a pocket on the right mirrors the wall.
+        private void WallRail(Vector3 from, Vector3 to, float side)
+        {
+            if (side > 0f) Rail(from, to);
+            else Rail(to, from);
         }
 
         private void BuildReservoirDividers()

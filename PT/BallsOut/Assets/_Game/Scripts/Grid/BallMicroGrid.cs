@@ -6,8 +6,8 @@ namespace BallsOut
     {
         // Ball radius plus a wall's half-thickness, in macro cells.
         internal const float WallClearance = 0.15f;
-        // Half the thickness of the post between a pocket and the grid cell beside it.
-        internal const float PocketPostHalf = 0.06f;
+        // Thickness of the wall between a pocket and the grid cell beside it, all on the pocket's side.
+        internal const float PocketWall = 0.1f;
         private const float BallRadius = WallClearance - 0.035f;
         private readonly BallState[] occupants;
         private readonly bool[] mask;
@@ -102,7 +102,7 @@ namespace BallsOut
             return x + Mathf.Max(0f, min - first) + Mathf.Min(0f, max - last);
         }
 
-        // A pocket's wall to the grid is a thicker post than a reservoir slat.
+        // A pocket's wall to the grid is thicker than a reservoir slat.
         private float Clearance(int boundary, int macroRow)
         {
             LevelDefinition level = Board.Definition;
@@ -110,7 +110,7 @@ namespace BallsOut
                 return WallClearance;
             int grid = level.IsPocket(boundary - 1) ? boundary : boundary - 1;
             CellKind kind = Board.GetCell(new Vector2Int(grid, macroRow));
-            return kind == CellKind.Usable || kind == CellKind.Blocked ? BallRadius + PocketPostHalf : WallClearance;
+            return kind == CellKind.Usable || kind == CellKind.Blocked ? BallRadius + PocketWall : WallClearance;
         }
 
         private bool IsWall(int boundary, int macroRow)

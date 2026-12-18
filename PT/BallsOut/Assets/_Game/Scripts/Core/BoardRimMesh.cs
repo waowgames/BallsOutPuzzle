@@ -63,6 +63,8 @@ namespace BallsOut
         private const int ArcSteps = 8;
         private const float Height = 0.3f;
         internal const float RimHeight = Height;
+        // Where the bar's lip ends and its flat top begins.
+        internal const float LipWidth = 0.085f;
 
         // The board plate: a lit inner lip, a flat top and a rounded outer shoulder over a dark side.
         internal static readonly Style Frame = CreateFrame();
@@ -70,8 +72,8 @@ namespace BallsOut
         internal static readonly Style Bar = CreateBar();
         // Thin reservoir partition; it tucks under the frame and bar tops at both ends.
         internal static readonly Style Slat = CreateSlat();
-        // The wall between a reservoir pocket and the grid: as tall as the bar, with a rounded top,
-        // so it merges with the bars it joins into one piece.
+        // The wall between a reservoir pocket and the grid: a narrow bar with the same grid-side lip,
+        // so it turns the corner into the bars it joins as one piece.
         internal static readonly Style Post = CreatePost();
 
         internal static void Append(List<Edge> edges, Style style, float scale, List<Vector3> vertices,
@@ -313,12 +315,15 @@ namespace BallsOut
         {
             var profile = new List<Vector2>();
             var materials = new List<int>();
-            float half = BallMicroGrid.PocketPostHalf;
-            profile.Add(new Vector2(-half, 0.02f));
-            Line(profile, materials, new Vector2(-half, Height - half), 2);
-            Arc(profile, materials, new Vector2(0f, Height - half), half, 180f, 0f, 8, 2);
-            Line(profile, materials, new Vector2(half, 0.02f), 2);
-            return new Style(profile, materials, new Vector2(half, half), new Vector2(half, half));
+            const float width = BallMicroGrid.PocketWall, shoulder = width - LipWidth;
+            profile.Add(new Vector2(0f, 0.02f));
+            Line(profile, materials, new Vector2(0.025f, Height - 0.06f), 3);
+            Arc(profile, materials, new Vector2(LipWidth, Height - 0.06f), 0.06f, 180f, 90f, 4, 3);
+            Arc(profile, materials, new Vector2(LipWidth, Height - shoulder), shoulder, 90f, 0f, 3, 2);
+            Line(profile, materials, new Vector2(width, 0.1f), 2);
+            // Square on the reservoir side, where its corners run into the bars' bodies, and in the grid
+            // cell's corner, where a rounded foot would poke out in front of the dark joint.
+            return new Style(profile, materials, new Vector2(0.001f, 0.001f), new Vector2(0.06f, 0.001f));
         }
 
         private static void Line(List<Vector2> profile, List<int> materials, Vector2 to, int material)
