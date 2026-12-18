@@ -78,7 +78,8 @@ namespace BallsOut
             return new Vector3(
                 x,
                 Mathf.Abs(noise) * Board.CellSize * 0.025f,
-                Board.Definition.BallSiteZ(row) + noise * 0.025f * pitch);
+                (Board.Definition.IsChamber(ToMacro(cell)) ? Board.Definition.ChamberSiteZ(cell)
+                    : Board.Definition.BallSiteZ(row)) + noise * 0.025f * pitch);
         }
 
         // The lattice pitch ignores macro cells, so a chamber between walls (cutout edges or
@@ -102,13 +103,14 @@ namespace BallsOut
             return x + Mathf.Max(0f, min - first) + Mathf.Min(0f, max - last);
         }
 
-        // A pocket's wall to the grid is thicker than a reservoir slat.
+        // A pocket's or chamber's wall to the grid is thicker than a reservoir slat.
         private float Clearance(int boundary, int macroRow)
         {
             LevelDefinition level = Board.Definition;
-            if (macroRow != level.lowerGridHeight - 1 || level.IsPocket(boundary - 1) == level.IsPocket(boundary))
-                return WallClearance;
-            int grid = level.IsPocket(boundary - 1) ? boundary : boundary - 1;
+            if (macroRow >= level.lowerGridHeight) return WallClearance;
+            bool left = level.IsReservoirCell(new Vector2Int(boundary - 1, macroRow));
+            if (left == level.IsReservoirCell(new Vector2Int(boundary, macroRow))) return WallClearance;
+            int grid = left ? boundary : boundary - 1;
             CellKind kind = Board.GetCell(new Vector2Int(grid, macroRow));
             return kind == CellKind.Usable || kind == CellKind.Blocked ? BallRadius + PocketWall : WallClearance;
         }
@@ -120,7 +122,7 @@ namespace BallsOut
             // Pocket cells count as reservoir; the boxes beside a pocket wall it in.
             return !level.IsReservoirCell(new Vector2Int(boundary - 1, macroRow)) ||
                 !level.IsReservoirCell(new Vector2Int(boundary, macroRow)) ||
-                dividers != null && dividers.Contains(boundary);
+                macroRow >= level.lowerGridHeight && dividers != null && dividers.Contains(boundary);
         }
 
         public static void DownNeighbors(Vector2Int cell, out Vector2Int down, out Vector2Int left, out Vector2Int right)

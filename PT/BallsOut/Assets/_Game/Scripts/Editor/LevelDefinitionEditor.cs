@@ -17,7 +17,7 @@ namespace BallsOut.Editor
             EditorGUILayout.Space();
             EditorGUILayout.HelpBox("Funnel: set Hopper Micro Rows to 0 to disable, or 6–8 for dense levels. " +
                 "Paint the lower mask to change the outer frame. Click cells to cycle usable / blocked / outside " +
-                "(the lower grid's top row also offers \"o\": a reservoir pocket of balls beside the boxes). " +
+                "(the lower grid also offers \"o\": a reservoir pocket on its top row, a walled-in ball chamber lower down). " +
                 "After changing dimensions or boxes, rebuild the capacity-matched ball field.", MessageType.Info);
             DrawMask(level, level.lowerGridMask, level.lowerGridHeight, "Lower grid / outer frame", true);
             DrawMask(level, level.ballAreaMask, level.ballAreaMacroHeight, "Reservoir silhouette", false);
@@ -66,8 +66,8 @@ namespace BallsOut.Editor
                     if (!GUILayout.Button(kind == CellKind.Usable ? "+" : kind == CellKind.Blocked ? "X" :
                         kind == CellKind.Reservoir ? "o" : "·", GUILayout.Width(22), GUILayout.Height(22))) continue;
                     Undo.RecordObject(level, "Paint level silhouette");
-                    // The lower grid's top row can also hold a reservoir pocket ("o").
-                    bool pocket = blocked && y == height - 1;
+                    // The lower grid can also hold reservoir pockets (top row) and ball chambers ("o").
+                    bool pocket = blocked;
                     CellKind next = kind == CellKind.Outside ? CellKind.Usable :
                         kind == CellKind.Usable && blocked ? CellKind.Blocked :
                         kind == CellKind.Blocked && pocket ? CellKind.Reservoir : CellKind.Outside;

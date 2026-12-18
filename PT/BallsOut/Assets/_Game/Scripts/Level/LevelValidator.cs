@@ -294,7 +294,8 @@ namespace BallsOut
             counts[color] = current + amount;
         }
 
-        // Pockets (lower-grid cells of kind Reservoir) only sink the reservoir into the grid's top row.
+        // Lower-grid cells of kind Reservoir: on the top row they sink the reservoir into the grid (pockets),
+        // below it they form chambers, separate rectangular piles walled in between the boxes.
         private static void ValidatePockets(LevelDefinition level, List<string> errors)
         {
             if (level.ballAreaMask.defaultKind == CellKind.Reservoir || level.lowerGridMask.defaultKind == CellKind.Reservoir)
@@ -305,10 +306,22 @@ namespace BallsOut
             foreach (var item in level.lowerGridMask.overrides)
             {
                 if (item.kind != CellKind.Reservoir) continue;
+                if (item.cell.y < level.lowerGridHeight - 1)
+                {
+                    if (item.cell.y == level.lowerGridHeight - 2 && level.IsPocket(item.cell.x))
+                        errors.Add($"Lower: chamber cell {item.cell} cannot touch the pocket above it.");
+                    // Every row of a chamber spans the same columns, and every column the same rows.
+                    else if (level.IsChamber(item.cell + Vector2Int.up) && level.IsChamber(item.cell + Vector2Int.right) !=
+                             level.IsChamber(item.cell + Vector2Int.one) ||
+                             level.IsChamber(item.cell + Vector2Int.right) && level.IsChamber(item.cell + Vector2Int.up) !=
+                             level.IsChamber(item.cell + Vector2Int.one) ||
+                             level.IsChamber(item.cell + Vector2Int.up) && level.IsChamber(item.cell + Vector2Int.left) !=
+                             level.IsChamber(item.cell + new Vector2Int(-1, 1)))
+                        errors.Add($"Lower: the chamber at {item.cell} must be a rectangle.");
+                    continue;
+                }
                 any = true;
-                if (item.cell.y != level.lowerGridHeight - 1)
-                    errors.Add($"Lower: pocket {item.cell} must be on the grid's top row.");
-                else if (level.ballAreaMask.Get(new Vector2Int(item.cell.x, 0), level.macroGridWidth, level.ballAreaMacroHeight) != CellKind.Usable)
+                if (level.ballAreaMask.Get(new Vector2Int(item.cell.x, 0), level.macroGridWidth, level.ballAreaMacroHeight) != CellKind.Usable)
                     errors.Add($"Lower: pocket {item.cell} needs a usable reservoir cell above it.");
             }
             if (any && level.reservoirDividerColumns != null && level.reservoirDividerColumns.Count > 0)

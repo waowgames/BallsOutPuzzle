@@ -502,11 +502,11 @@ LEVELS = [
                  [("Y", None), ("B", None)], [("R", 42), ("G", 42), ("R", 42), ("G", 42)]]),
     # Frozen shelves everywhere; the only way up is the open corner and the side pocket.
     dict(n=39, width=7, lower=8,
-         boxes=[box("H2", "P", 0, 7, ice=4), box("H2", "R", 2, 7, ice=4),
+         boxes=[box("H2", "R", 0, 7, ice=4), box("H2", "P", 2, 7, ice=4),
                 box("H2", "B", 0, 6, ice=4), box("H2", "Y", 2, 6, ice=4),
                 box("H4", "R", 0, 5, ice=10),
                 box("S", "W", 0, 4), box("S", "K", 1, 4), box("V2", "B", 2, 3), box("V2", "B", 3, 3),
-                box("Q", "P", 4, 3), box("V2", "Y", 6, 3),
+                box("H2", "P", 4, 4), box("H2", "P", 4, 3), box("V2", "Y", 6, 3),
                 box("S", "K", 0, 3), box("S", "W", 1, 3),
                 box("S", "R", 0, 2, ice=7), box("H3", "K", 3, 2, ice=6),
                 box("H3", "Y", 3, 1, ice=6), box("S", "B", 0, 0, ice=6), box("H2", "W", 4, 0, ice=6)],

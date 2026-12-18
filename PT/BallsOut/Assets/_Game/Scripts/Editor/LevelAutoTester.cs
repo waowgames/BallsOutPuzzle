@@ -30,6 +30,36 @@ namespace BallsOut.EditorTools
         [MenuItem("Tools/Balls Out/Auto Test Levels 1-50")]
         private static void RunMenu() => Start(1, 50);
 
+        private static double nextPoll;
+        private static List<Move> opening = new List<Move>();
+
+        private static List<Move> ParseMoves(string moves) => moves.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries)
+            .Select(part => part.Trim().Split(' '))
+            .Select(p => new Move { Box = p[0], Target = new Vector2Int(int.Parse(p[1]), int.Parse(p[2])) }).ToList();
+
+        // Polled like LevelPreviewCapture: a test can be requested from outside the editor by writing
+        // level numbers ("29 33 34") to Temp/LevelAutoTest/test.request. A second line "U_1 1 8;Y_1 1 6" gives
+        // moves the bot plays first, for levels whose key rearrangement is deeper than it can search.
+        [InitializeOnLoadMethod]
+        private static void WatchRequests()
+        {
+            EditorApplication.update += () =>
+            {
+                if (EditorApplication.timeSinceStartup < nextPoll) return;
+                nextPoll = EditorApplication.timeSinceStartup + 1.0;
+                string request = Path.Combine(OutputFolder, "test.request");
+                if (!File.Exists(request) || EditorApplication.isPlayingOrWillChangePlaymode) return;
+                // Import external edits first; a script change reloads the domain and the next poll starts the test.
+                AssetDatabase.Refresh();
+                if (EditorApplication.isCompiling || EditorApplication.isUpdating) return;
+                string[] lines = File.ReadAllLines(request);
+                File.Delete(request);
+                int[] numbers = lines[0].Split(new[] { ' ', ',' }, StringSplitOptions.RemoveEmptyEntries).Select(int.Parse).ToArray();
+                opening = lines.Length > 1 ? ParseMoves(lines[1]) : new List<Move>();
+                StartLevels(numbers);
+            };
+        }
+
         // Runs one level per editor update so the editor (and its command server) stays responsive.
         public static string Start(int from, int to) => StartLevels(Enumerable.Range(from, to - from + 1).ToArray());
 
@@ -160,6 +190,12 @@ namespace BallsOut.EditorTools
             r.Boxes = main.Rt.Boxes.Count;
             if (!main.Settle()) { r.Status = "STUCK"; r.Note = "initial pile never settles"; return r; }
             var history = new List<Move>();
+            foreach (Move m in opening)
+            {
+                if (!main.Apply(m)) { r.Status = "ERROR"; r.Note = $"opening move {m} is blocked; " + main.Describe(); return r; }
+                main.Settle();
+                history.Add(m);
+            }
             var visited = new HashSet<string> { main.StateKey() };
             var stack = new List<(List<Move> history, List<List<Move>> alternatives)>();
             List<Move> furthest = new List<Move>();
@@ -627,7 +663,9 @@ namespace BallsOut.EditorTools
                 foreach (Vector2Int offset in box.Shape.Cells)
                 {
                     Vector2Int cell = origin + offset;
-                    int first = def.ColumnFirstBallRow(cell.x);
+                    score += SideScore(box, cell, -1) + SideScore(box, cell, 1);
+                    int first = def.IsChamber(cell + Vector2Int.up) ? (cell.y + 1) * LevelDefinition.MicroResolution
+                        : def.ColumnFirstBallRow(cell.x);
                     if (cell.y != first / LevelDefinition.MicroResolution - 1) continue;
                     for (int mx = cell.x * 4; mx < cell.x * 4 + 4; mx++)
                     {
@@ -642,6 +680,22 @@ namespace BallsOut.EditorTools
                         score += seen;
                     }
                 }
+                return score;
+            }
+
+            // Matching balls in the two columns behind a pocket's or chamber's wall beside this cell.
+            private float SideScore(BoxController box, Vector2Int cell, int direction)
+            {
+                Vector2Int macro = cell + new Vector2Int(direction, 0);
+                if (Rt.Board.GetCell(macro) != CellKind.Reservoir) return 0f;
+                float score = 0f;
+                int edge = direction > 0 ? macro.x * 4 : macro.x * 4 + 3;
+                for (int y = macro.y * 4; y < macro.y * 4 + 4; y++)
+                    for (int d = 0; d < 2; d++)
+                    {
+                        BallState ball = Rt.Balls.Get(new Vector2Int(edge + d * direction, y));
+                        if (ball != null && ball.Color == box.ActiveColor) score++;
+                    }
                 return score;
             }
 

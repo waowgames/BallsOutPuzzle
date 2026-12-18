@@ -5,7 +5,8 @@ using UnityEngine;
 namespace BallsOut
 {
     // Reservoir: a lower-grid cell on the top row that the reservoir dips into (a pocket of balls
-    // beside the boxes). Boxes cannot enter it; it needs a usable reservoir cell above it.
+    // beside the boxes), under a usable reservoir cell. Lower down it is a chamber: a walled-in pile of
+    // its own. Boxes cannot enter either, but collect from them sideways as well as from underneath.
     public enum CellKind { Outside, Usable, Blocked, Reservoir }
     public enum BallSpecialType { Normal, Key }
     public enum BoxMoveAxis { Free, Horizontal, Vertical }

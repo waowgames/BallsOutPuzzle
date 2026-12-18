@@ -94,11 +94,32 @@ namespace BallsOut
             }
         }
 
+        // A chamber: lower-grid cells below the top row marked Reservoir. Walled in between the boxes, it
+        // holds its own pile, which boxes empty from its sides or from underneath.
+        public bool IsChamber(Vector2Int macro) => macro.y < lowerGridHeight - 1 &&
+            lowerGridMask.Get(macro, macroGridWidth, lowerGridHeight) == CellKind.Reservoir;
+
+        // Global micro row of a chamber's floor, for any macro cell in it.
+        public int ChamberFirstBallRow(Vector2Int macro)
+        {
+            while (IsChamber(macro + Vector2Int.down)) macro.y--;
+            return macro.y * MicroResolution;
+        }
+
         // Global micro row of the lowest ball site over a macro column; the cell below it is that column's mouth.
         public int ColumnFirstBallRow(int macroX) => (IsPocket(macroX) ? lowerGridHeight - 1 : lowerGridHeight) * MicroResolution;
 
-        // Lowest ball row anywhere: one macro row lower than the reservoir floor when the level has pockets.
-        public int LowestBallRow => (HasPockets ? lowerGridHeight - 1 : lowerGridHeight) * MicroResolution;
+        // Lowest ball row anywhere: below the reservoir floor when the level has pockets or chambers.
+        public int LowestBallRow
+        {
+            get
+            {
+                for (int y = 0; y < lowerGridHeight - 1; y++)
+                    for (int x = 0; x < macroGridWidth; x++)
+                        if (IsChamber(new Vector2Int(x, y))) return y * MicroResolution;
+                return (HasPockets ? lowerGridHeight - 1 : lowerGridHeight) * MicroResolution;
+            }
+        }
 
         // A pocket's floor is the grid row's bottom edge, so its bar lines up with the grid below.
         public float PocketFloorZ => (lowerGridHeight - 1) * macroCellSize;
@@ -108,10 +129,22 @@ namespace BallsOut
         public float BallSiteZ(int row) => row >= 0 ? BallRowZ(row)
             : Mathf.LerpUnclamped(BallRowZ(0), PocketFloorZ + macroCellSize * 0.47f, -row / (float)MicroResolution);
 
-        // Where balls may rest, in macro cells: the reservoir plus its pockets in the grid's top row.
+        // A chamber's rows share its height evenly, between the clearances of its floor and top walls.
+        public float ChamberSiteZ(Vector2Int cell)
+        {
+            var macro = new Vector2Int(cell.x / MicroResolution, cell.y / MicroResolution);
+            int first = ChamberFirstBallRow(macro);
+            while (IsChamber(macro + Vector2Int.up)) macro.y++;
+            int rows = (macro.y + 1) * MicroResolution - first;
+            float bottom = first / MicroResolution * macroCellSize + macroCellSize * 0.4f;
+            float top = (macro.y + 1) * macroCellSize - macroCellSize * 0.215f;
+            return Mathf.Lerp(bottom, top, (cell.y - first) / (float)(rows - 1));
+        }
+
+        // Where balls may rest, in macro cells: the reservoir, its pockets in the grid's top row, and chambers.
         public bool IsReservoirCell(Vector2Int macro) => macro.y >= lowerGridHeight
             ? ballAreaMask.Get(macro - new Vector2Int(0, lowerGridHeight), macroGridWidth, ballAreaMacroHeight) == CellKind.Usable
-            : macro.y == lowerGridHeight - 1 && IsPocket(macro.x);
+            : macro.y == lowerGridHeight - 1 ? IsPocket(macro.x) : IsChamber(macro);
 
         public bool IsBallMicroCell(Vector2Int cell)
         {

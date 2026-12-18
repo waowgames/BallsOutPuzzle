@@ -115,7 +115,7 @@ namespace BallsOut
                     bool canRight = CanEnter(ball, right) && !DefersTo(ball, right);
                     if (!canLeft && !canRight)
                     {
-                        if (TrySlideOffWall(ball, left, right) || TryPull(ball)) changed = true;
+                        if (TrySlideOffWall(ball, left, right) || TryPull(ball) || TryDrainSideways(ball)) changed = true;
                         continue;
                     }
                     Vector2Int target = canLeft && canRight ? (PrefersRight(right) ? right : left) : canLeft ? left : right;
@@ -171,9 +171,22 @@ namespace BallsOut
         // the pile above follows down by ordinary falling.
         private bool TryPull(BallState ball)
         {
-            int first = collection.FirstBallRow(ball.Cell.x);
+            int first = collection.FirstBallRow(ball.Cell);
             if (sinkReachRows <= 0 || ball.Cell.y - first >= sinkReachRows) return false;
             return collection.TryCollect(ball, new Vector2Int(ball.Cell.x, first - 1));
+        }
+
+        // Beside a box that takes its colour, a resting pocket or chamber ball flies in through the side
+        // wall, or rolls along its row toward it, so the pile drains sideways like it does downwards.
+        private bool TryDrainSideways(BallState ball)
+        {
+            if (collection.TryCollectSideways(ball, out int step)) return true;
+            if (step == 0) return false;
+            Vector2Int target = ball.Cell + new Vector2Int(step, 0);
+            if (!grid.IsEmpty(target)) return false;
+            if (step > 0) slidRight = ball;
+            Enter(ball, target);
+            return true;
         }
 
         private bool LeadsDown(Vector2Int cell)

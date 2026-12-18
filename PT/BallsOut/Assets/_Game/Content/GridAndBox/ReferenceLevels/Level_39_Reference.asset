@@ -16,7 +16,7 @@ MonoBehaviour:
   timeLimitSeconds: 180
   macroGridWidth: 7
   lowerGridHeight: 8
-  ballAreaMacroHeight: 7
+  ballAreaMacroHeight: 6
   hopperMicroRows: 0
   macroCellSize: 1
   denseBoxFill: 1
@@ -53,21 +53,19 @@ MonoBehaviour:
       kind: 0
     - cell: {x: 6, y: 5}
       kind: 0
-    - cell: {x: 6, y: 6}
-      kind: 0
   boxes:
-  - id: P_1
+  - id: R_1
     shape: {fileID: 11400000, guid: c0de1d4ebc69b244c90bf7a1a5b421d4, type: 2}
-    color: {fileID: 11400000, guid: a870d38942b455daa3f571030bb988f7, type: 2}
+    color: {fileID: 11400000, guid: 5e241ebf44e653b88e559d520f7e2b20, type: 2}
     startingMacroOrigin: {x: 0, y: 7}
     startsLocked: 0
     lockId: ''
     keyId: ''
     iceCount: 4
     initialFillCount: 0
-  - id: R_1
+  - id: P_1
     shape: {fileID: 11400000, guid: c0de1d4ebc69b244c90bf7a1a5b421d4, type: 2}
-    color: {fileID: 11400000, guid: 5e241ebf44e653b88e559d520f7e2b20, type: 2}
+    color: {fileID: 11400000, guid: a870d38942b455daa3f571030bb988f7, type: 2}
     startingMacroOrigin: {x: 2, y: 7}
     startsLocked: 0
     lockId: ''
@@ -138,7 +136,16 @@ MonoBehaviour:
     iceCount: 0
     initialFillCount: 0
   - id: P_2
-    shape: {fileID: 11400000, guid: b665169a0dfc5014abfbe8d6224601f6, type: 2}
+    shape: {fileID: 11400000, guid: c0de1d4ebc69b244c90bf7a1a5b421d4, type: 2}
+    color: {fileID: 11400000, guid: a870d38942b455daa3f571030bb988f7, type: 2}
+    startingMacroOrigin: {x: 4, y: 4}
+    startsLocked: 0
+    lockId: ''
+    keyId: ''
+    iceCount: 0
+    initialFillCount: 0
+  - id: P_3
+    shape: {fileID: 11400000, guid: c0de1d4ebc69b244c90bf7a1a5b421d4, type: 2}
     color: {fileID: 11400000, guid: a870d38942b455daa3f571030bb988f7, type: 2}
     startingMacroOrigin: {x: 4, y: 3}
     startsLocked: 0
@@ -771,27 +778,27 @@ MonoBehaviour:
     cell: {x: 17, y: 37}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: a870d38942b455daa3f571030bb988f7, type: 2}
+  - color: {fileID: 11400000, guid: cbc0309327b654142927117be2d062c8, type: 2}
     cell: {x: 18, y: 37}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: a870d38942b455daa3f571030bb988f7, type: 2}
+  - color: {fileID: 11400000, guid: cbc0309327b654142927117be2d062c8, type: 2}
     cell: {x: 19, y: 37}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: a870d38942b455daa3f571030bb988f7, type: 2}
+  - color: {fileID: 11400000, guid: cbc0309327b654142927117be2d062c8, type: 2}
     cell: {x: 20, y: 37}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: a870d38942b455daa3f571030bb988f7, type: 2}
+  - color: {fileID: 11400000, guid: cbc0309327b654142927117be2d062c8, type: 2}
     cell: {x: 21, y: 37}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: a870d38942b455daa3f571030bb988f7, type: 2}
+  - color: {fileID: 11400000, guid: cbc0309327b654142927117be2d062c8, type: 2}
     cell: {x: 22, y: 37}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: a870d38942b455daa3f571030bb988f7, type: 2}
+  - color: {fileID: 11400000, guid: cbc0309327b654142927117be2d062c8, type: 2}
     cell: {x: 23, y: 37}
     specialType: 0
     keyId: ''
@@ -859,7 +866,7 @@ MonoBehaviour:
     cell: {x: 15, y: 38}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: a870d38942b455daa3f571030bb988f7, type: 2}
+  - color: {fileID: 11400000, guid: cbc0309327b654142927117be2d062c8, type: 2}
     cell: {x: 16, y: 38}
     specialType: 0
     keyId: ''
@@ -983,7 +990,7 @@ MonoBehaviour:
     cell: {x: 22, y: 39}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: cbc0309327b654142927117be2d062c8, type: 2}
+  - color: {fileID: 11400000, guid: 237743e2efbd56d0be3cfba803810368, type: 2}
     cell: {x: 23, y: 39}
     specialType: 0
     keyId: ''
@@ -1051,27 +1058,27 @@ MonoBehaviour:
     cell: {x: 15, y: 40}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: cbc0309327b654142927117be2d062c8, type: 2}
+  - color: {fileID: 11400000, guid: 237743e2efbd56d0be3cfba803810368, type: 2}
     cell: {x: 16, y: 40}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: cbc0309327b654142927117be2d062c8, type: 2}
+  - color: {fileID: 11400000, guid: 237743e2efbd56d0be3cfba803810368, type: 2}
     cell: {x: 17, y: 40}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: cbc0309327b654142927117be2d062c8, type: 2}
+  - color: {fileID: 11400000, guid: 237743e2efbd56d0be3cfba803810368, type: 2}
     cell: {x: 18, y: 40}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: cbc0309327b654142927117be2d062c8, type: 2}
+  - color: {fileID: 11400000, guid: 237743e2efbd56d0be3cfba803810368, type: 2}
     cell: {x: 19, y: 40}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: cbc0309327b654142927117be2d062c8, type: 2}
+  - color: {fileID: 11400000, guid: 237743e2efbd56d0be3cfba803810368, type: 2}
     cell: {x: 20, y: 40}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: cbc0309327b654142927117be2d062c8, type: 2}
+  - color: {fileID: 11400000, guid: 237743e2efbd56d0be3cfba803810368, type: 2}
     cell: {x: 21, y: 40}
     specialType: 0
     keyId: ''
@@ -1499,31 +1506,31 @@ MonoBehaviour:
     cell: {x: 16, y: 45}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: 237743e2efbd56d0be3cfba803810368, type: 2}
+  - color: {fileID: 11400000, guid: 354c71f7884a5f9189973254b8658471, type: 2}
     cell: {x: 17, y: 45}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: 237743e2efbd56d0be3cfba803810368, type: 2}
+  - color: {fileID: 11400000, guid: 354c71f7884a5f9189973254b8658471, type: 2}
     cell: {x: 18, y: 45}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: 237743e2efbd56d0be3cfba803810368, type: 2}
+  - color: {fileID: 11400000, guid: 354c71f7884a5f9189973254b8658471, type: 2}
     cell: {x: 19, y: 45}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: 237743e2efbd56d0be3cfba803810368, type: 2}
+  - color: {fileID: 11400000, guid: 354c71f7884a5f9189973254b8658471, type: 2}
     cell: {x: 20, y: 45}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: 237743e2efbd56d0be3cfba803810368, type: 2}
+  - color: {fileID: 11400000, guid: 354c71f7884a5f9189973254b8658471, type: 2}
     cell: {x: 21, y: 45}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: 237743e2efbd56d0be3cfba803810368, type: 2}
+  - color: {fileID: 11400000, guid: 354c71f7884a5f9189973254b8658471, type: 2}
     cell: {x: 22, y: 45}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: 237743e2efbd56d0be3cfba803810368, type: 2}
+  - color: {fileID: 11400000, guid: 354c71f7884a5f9189973254b8658471, type: 2}
     cell: {x: 23, y: 45}
     specialType: 0
     keyId: ''
@@ -1635,23 +1642,23 @@ MonoBehaviour:
     cell: {x: 18, y: 47}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: 354c71f7884a5f9189973254b8658471, type: 2}
+  - color: {fileID: 11400000, guid: 3284f32b1ea05399a6ffa68a176fc792, type: 2}
     cell: {x: 19, y: 47}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: 354c71f7884a5f9189973254b8658471, type: 2}
+  - color: {fileID: 11400000, guid: 3284f32b1ea05399a6ffa68a176fc792, type: 2}
     cell: {x: 20, y: 47}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: 354c71f7884a5f9189973254b8658471, type: 2}
+  - color: {fileID: 11400000, guid: 3284f32b1ea05399a6ffa68a176fc792, type: 2}
     cell: {x: 21, y: 47}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: 354c71f7884a5f9189973254b8658471, type: 2}
+  - color: {fileID: 11400000, guid: 3284f32b1ea05399a6ffa68a176fc792, type: 2}
     cell: {x: 22, y: 47}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: 354c71f7884a5f9189973254b8658471, type: 2}
+  - color: {fileID: 11400000, guid: 3284f32b1ea05399a6ffa68a176fc792, type: 2}
     cell: {x: 23, y: 47}
     specialType: 0
     keyId: ''
@@ -1667,11 +1674,11 @@ MonoBehaviour:
     cell: {x: 10, y: 48}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: 354c71f7884a5f9189973254b8658471, type: 2}
+  - color: {fileID: 11400000, guid: 3284f32b1ea05399a6ffa68a176fc792, type: 2}
     cell: {x: 16, y: 48}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: 354c71f7884a5f9189973254b8658471, type: 2}
+  - color: {fileID: 11400000, guid: 3284f32b1ea05399a6ffa68a176fc792, type: 2}
     cell: {x: 17, y: 48}
     specialType: 0
     keyId: ''
@@ -1719,37 +1726,9 @@ MonoBehaviour:
     cell: {x: 20, y: 49}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: 3284f32b1ea05399a6ffa68a176fc792, type: 2}
-    cell: {x: 21, y: 49}
-    specialType: 0
-    keyId: ''
-  - color: {fileID: 11400000, guid: 3284f32b1ea05399a6ffa68a176fc792, type: 2}
-    cell: {x: 22, y: 49}
-    specialType: 0
-    keyId: ''
-  - color: {fileID: 11400000, guid: 3284f32b1ea05399a6ffa68a176fc792, type: 2}
-    cell: {x: 23, y: 49}
-    specialType: 0
-    keyId: ''
-  - color: {fileID: 11400000, guid: 3284f32b1ea05399a6ffa68a176fc792, type: 2}
-    cell: {x: 16, y: 50}
-    specialType: 0
-    keyId: ''
-  - color: {fileID: 11400000, guid: 3284f32b1ea05399a6ffa68a176fc792, type: 2}
-    cell: {x: 17, y: 50}
-    specialType: 0
-    keyId: ''
-  - color: {fileID: 11400000, guid: 3284f32b1ea05399a6ffa68a176fc792, type: 2}
-    cell: {x: 18, y: 50}
-    specialType: 0
-    keyId: ''
-  - color: {fileID: 11400000, guid: 3284f32b1ea05399a6ffa68a176fc792, type: 2}
-    cell: {x: 19, y: 50}
-    specialType: 0
-    keyId: ''
   palette:
-  - {fileID: 11400000, guid: a870d38942b455daa3f571030bb988f7, type: 2}
   - {fileID: 11400000, guid: 5e241ebf44e653b88e559d520f7e2b20, type: 2}
+  - {fileID: 11400000, guid: a870d38942b455daa3f571030bb988f7, type: 2}
   - {fileID: 11400000, guid: 237743e2efbd56d0be3cfba803810368, type: 2}
   - {fileID: 11400000, guid: cbc0309327b654142927117be2d062c8, type: 2}
   - {fileID: 11400000, guid: 354c71f7884a5f9189973254b8658471, type: 2}

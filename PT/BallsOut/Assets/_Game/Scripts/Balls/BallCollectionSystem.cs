@@ -10,6 +10,10 @@ namespace BallsOut
         private readonly BoxCompletionSystem completion;
         // Lowest ball row per macro column: a pocket column's floor is one macro row lower.
         private readonly int[] firstBallRows;
+        // Floor row of the chamber over each macro cell of the grid; -1 elsewhere.
+        private readonly int[] chamberRows;
+        // Columns a box beside a pocket or chamber reaches into its pile.
+        private const int SideReachColumns = 2;
         private readonly int collectionReachRows;
         private readonly int magnetMaxRemaining;
         private readonly int magnetReachRows;
@@ -25,6 +29,12 @@ namespace BallsOut
             this.completion = completion;
             firstBallRows = new int[grid.Board.Width];
             for (int x = 0; x < firstBallRows.Length; x++) firstBallRows[x] = grid.Board.Definition.ColumnFirstBallRow(x);
+            chamberRows = new int[grid.Board.Width * grid.Board.Height];
+            for (int i = 0; i < chamberRows.Length; i++)
+            {
+                var macro = new Vector2Int(i % grid.Board.Width, i / grid.Board.Width);
+                chamberRows[i] = grid.Board.Definition.IsChamber(macro) ? grid.Board.Definition.ChamberFirstBallRow(macro) : -1;
+            }
             // The ordinary downward intake already reaches the lowest two rows.
             collectionReachRows = Mathf.Clamp(sinkReachRows, 2, 3);
             this.magnetMaxRemaining = Mathf.Max(0, magnetMaxRemaining);
@@ -62,6 +72,47 @@ namespace BallsOut
             return firstBallRows[column];
         }
 
+        // Floor row of the pile this site belongs to: its chamber's, else its column's.
+        internal int FirstBallRow(Vector2Int cell)
+        {
+            int chamber = ChamberRow(BallMicroGrid.ToMacro(cell));
+            return chamber >= 0 ? chamber : FirstBallRow(cell.x);
+        }
+
+        private int ChamberRow(Vector2Int macro) =>
+            grid.Board.Contains(macro) ? chamberRows[macro.y * grid.Board.Width + macro.x] : -1;
+
+        // Signed columns from a ball to the nearest box beside its pocket or chamber that takes it, on the
+        // ball's own grid row: 1 = against the wall, negative = the box is on the left, 0 = no such box.
+        private int SideOffset(BallState ball)
+        {
+            if (ball.Cell.y >= grid.Board.Definition.lowerGridHeight * LevelDefinition.MicroResolution) return 0;
+            int left = SideDistance(ball, -1), right = SideDistance(ball, 1);
+            return left == 0 ? right : right == 0 || left <= right ? -left : right;
+        }
+
+        private int SideDistance(BallState ball, int direction)
+        {
+            Vector2Int macro = BallMicroGrid.ToMacro(ball.Cell);
+            while (grid.Board.GetCell(macro) == CellKind.Reservoir) macro.x += direction;
+            BoxController box = grid.Board.GetBox(macro);
+            if (box == null || !box.CanCollect(ball.Color)) return 0;
+            return direction < 0 ? ball.Cell.x - (macro.x + 1) * LevelDefinition.MicroResolution + 1
+                : macro.x * LevelDefinition.MicroResolution - ball.Cell.x;
+        }
+
+        // A box beside a pocket or chamber takes matching balls through its side wall. One out of reach
+        // reports the column step that rolls it closer.
+        internal bool TryCollectSideways(BallState ball, out int step)
+        {
+            int offset = SideOffset(ball);
+            step = Math.Sign(offset);
+            if (offset == 0 || Math.Abs(offset) > SideReachColumns) return false;
+            Vector2Int macro = BallMicroGrid.ToMacro(ball.Cell + new Vector2Int(offset, 0));
+            Collect(ball, grid.Board.GetBox(macro), 0f);
+            return true;
+        }
+
         private BoxController MouthBox(int x) => grid.Board.GetBox(BallMicroGrid.ToMacro(new Vector2Int(x, FirstBallRow(x) - 1)));
 
         private bool PullInto(BoxController box, int left, int right)
@@ -88,15 +139,22 @@ namespace BallsOut
 
         public bool CanEnter(BallState ball, Vector2Int destination)
         {
-            int row = ball.Cell.y - FirstBallRow(ball.Cell.x);
+            int first = FirstBallRow(ball.Cell);
+            int row = ball.Cell.y - first;
             if (row < 0 || row >= collectionReachRows) return false;
+            Vector2Int mouth = BallMicroGrid.ToMacro(destination);
+            // A chamber empties only into the cells right under its own floor.
+            if (ChamberRow(BallMicroGrid.ToMacro(ball.Cell)) >= 0)
+            {
+                if (mouth.y != first / LevelDefinition.MicroResolution - 1 || ChamberRow(mouth + Vector2Int.up) != first) return false;
+            }
             // Only a column's mouth cell takes balls: a pocket ball never cuts the corner into
             // the box under the grid cell beside it.
-            if (destination.y >= 0 && destination.y / LevelDefinition.MicroResolution != FirstBallRow(destination.x) / LevelDefinition.MicroResolution - 1)
+            else if (destination.y >= 0 && destination.y / LevelDefinition.MicroResolution != FirstBallRow(destination.x) / LevelDefinition.MicroResolution - 1)
                 return false;
             // Collection precedes the ball-area mask check: a box at the storage
             // boundary can accept balls, but an empty storage cell never can.
-            BoxController box = grid.Board.GetBox(BallMicroGrid.ToMacro(destination));
+            BoxController box = grid.Board.GetBox(mouth);
             return box != null && box.CanCollect(ball.Color);
         }
 

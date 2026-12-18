@@ -93,6 +93,7 @@ namespace BallsOut
             // Grid, reservoir and funnel share one base height, so their outline is a single unbroken rail.
             BuildLowerFrame();
             BuildPockets();
+            BuildChambers();
             BuildReservoir();
             if (level.hopperMicroRows > 0) BuildHopper();
             if (level.HasConveyor) BuildConveyor();
@@ -106,6 +107,9 @@ namespace BallsOut
             BoardRimMesh.Append(rimEdges, BoardRimMesh.Post, level.macroCellSize, vertices, normals, triangles);
             rimEdges.Clear();
             BuildPocketWallEnds();
+            BoardRimMesh.Append(rimEdges, BoardRimMesh.Post, level.macroCellSize, vertices, normals, triangles);
+            rimEdges.Clear();
+            BuildChamberWalls();
             BoardRimMesh.Append(rimEdges, BoardRimMesh.Post, level.macroCellSize, vertices, normals, triangles);
             rimEdges.Clear();
             BuildReservoirDividers();
@@ -162,8 +166,10 @@ namespace BallsOut
 
         private bool Pocket(int x, int y) => y == level.lowerGridHeight - 1 && level.IsPocket(x);
 
-        // Inside the board's outline below the reservoir: grid cells and pockets alike.
-        private bool Board(int x, int y) => Lower(x, y) || Pocket(x, y);
+        private bool Chamber(int x, int y) => level.IsChamber(new Vector2Int(x, y));
+
+        // Inside the board's outline below the reservoir: grid cells, pockets and chambers alike.
+        private bool Board(int x, int y) => Lower(x, y) || Pocket(x, y) || Chamber(x, y);
 
         private bool Depot(int x, int y) => level.ballAreaMask.Get(new Vector2Int(x, y),
             level.macroGridWidth, level.ballAreaMacroHeight) == CellKind.Usable;
@@ -215,6 +221,50 @@ namespace BallsOut
                 if (!Board(x + 1, y)) Rail(P(right, top), P(right, bottom));
                 if (!Board(x, y - 1)) Rail(P(right, bottom), P(left, bottom));
             }
+        }
+
+        // A chamber is an island of reservoir floor among the grid cells.
+        private void BuildChambers()
+        {
+            float s = level.macroCellSize;
+            float inset = BallMicroGrid.PocketWall * 0.5f * s;
+            for (int y = 0; y < level.lowerGridHeight - 1; y++)
+                for (int x = 0; x < level.macroGridWidth; x++)
+                {
+                    if (!Chamber(x, y)) continue;
+                    float left = x * s, right = left + s, bottom = y * s, top = bottom + s;
+                    Floor(DepotFloorMaterial, left + (Lower(x - 1, y) ? inset : 0f), right - (Lower(x + 1, y) ? inset : 0f),
+                        bottom + (Lower(x, y - 1) ? inset : 0f), top - (Lower(x, y + 1) ? inset : 0f), level.DepotFloorHeight);
+                    if (!Board(x - 1, y)) Rail(P(left, bottom), P(left, top));
+                    if (!Board(x + 1, y)) Rail(P(right, top), P(right, bottom));
+                    if (!Board(x, y - 1)) Rail(P(right, bottom), P(left, bottom));
+                    if (!Board(x, y + 1)) Rail(P(left, top), P(right, top));
+                }
+        }
+
+        // Thin walls between a chamber and the grid cells around it, with their faces on the cell
+        // boundaries. They run counterclockwise, which keeps their bodies inside the chamber, and their
+        // ends tuck under the frame where the chamber meets the board's outline.
+        private void BuildChamberWalls()
+        {
+            for (int y = 0; y < level.lowerGridHeight - 1; y++)
+                for (int x = 0; x < level.macroGridWidth; x++)
+                {
+                    if (!Chamber(x, y)) continue;
+                    bool left = !Board(x - 1, y), right = !Board(x + 1, y), bottom = !Board(x, y - 1), top = !Board(x, y + 1);
+                    if (Lower(x, y - 1)) ChamberWall(x, y, x + 1, y, left, right);
+                    if (Lower(x + 1, y)) ChamberWall(x + 1, y, x + 1, y + 1, bottom, top);
+                    if (Lower(x, y + 1)) ChamberWall(x + 1, y + 1, x, y + 1, right, left);
+                    if (Lower(x - 1, y)) ChamberWall(x, y + 1, x, y, top, bottom);
+                }
+        }
+
+        private void ChamberWall(int fromX, int fromY, int toX, int toY, bool tuckFrom, bool tuckTo)
+        {
+            float s = level.macroCellSize;
+            Vector3 from = P(fromX * s, fromY * s), to = P(toX * s, toY * s);
+            Vector3 tuck = (to - from).normalized * (FrameTuck * s);
+            Rail(tuckFrom ? from - tuck : from, tuckTo ? to + tuck : to);
         }
 
         private void BuildReservoir()
