@@ -63,7 +63,7 @@ namespace BallsOut
             Transform root = grid.Board.Root;
             Matrix4x4 toWorld = root.localToWorldMatrix;
             float floorY = grid.Board.Definition.DepotFloorHeight + floorLift;
-            int firstRow = grid.Board.Definition.lowerGridHeight * LevelDefinition.MicroResolution;
+            int firstRow = grid.Board.Definition.LowestBallRow;
 
             matrices.Clear();
             float worldRadius = 0f;
@@ -98,7 +98,7 @@ namespace BallsOut
         {
             LevelDefinition level = grid.Board.Definition;
             float cell = grid.Board.CellSize;
-            Vector3 a = root.TransformPoint(new Vector3(0f, level.DepotFloorHeight, level.DepotBottom));
+            Vector3 a = root.TransformPoint(new Vector3(0f, level.DepotFloorHeight, level.HasPockets ? level.PocketFloorZ : level.DepotBottom));
             Vector3 b = root.TransformPoint(new Vector3(grid.Board.Width * cell, level.DepotFloorHeight, grid.Board.Height * cell + cell));
             Shader.SetGlobalFloat(PileFloorYId, a.y);
             if (worldRadius > 0f) Shader.SetGlobalFloat(PileRadiusId, worldRadius);

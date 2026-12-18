@@ -14,7 +14,7 @@ namespace BallsOut
         private readonly List<BallState> moving = new List<BallState>();
         private readonly float visualHeight;
         private readonly int sinkReachRows;
-        private readonly int firstBallRow;
+        private readonly int lowestBallRow;
         private bool chooseLeft = true;
         private BallState slidRight;
         private int observedRevision = -1;
@@ -40,7 +40,7 @@ namespace BallsOut
             launch = Launch;
             this.visualHeight = visualHeight;
             this.sinkReachRows = Mathf.Clamp(sinkReachRows, 0, 3);
-            firstBallRow = grid.Board.Definition.lowerGridHeight * LevelDefinition.MicroResolution;
+            lowestBallRow = grid.Board.Definition.LowestBallRow;
             this.advanceBoxSystems = advanceBoxSystems;
             this.hasPendingBoxWork = hasPendingBoxWork;
             TickInterval = Mathf.Max(0.02f, tickInterval);
@@ -88,7 +88,7 @@ namespace BallsOut
             slidRight = null;
             // Bottom-up in-place traversal: destinations are in rows already visited,
             // so each ball is processed once without a second buffer or allocations.
-            for (int y = firstBallRow; y < grid.Height; y++)
+            for (int y = lowestBallRow; y < grid.Height; y++)
                 for (int x = 0; x < grid.Width; x++)
                 {
                     BallState ball = grid.Get(new Vector2Int(x, y));
@@ -171,8 +171,9 @@ namespace BallsOut
         // the pile above follows down by ordinary falling.
         private bool TryPull(BallState ball)
         {
-            if (sinkReachRows <= 0 || ball.Cell.y - firstBallRow >= sinkReachRows) return false;
-            return collection.TryCollect(ball, new Vector2Int(ball.Cell.x, firstBallRow - 1));
+            int first = collection.FirstBallRow(ball.Cell.x);
+            if (sinkReachRows <= 0 || ball.Cell.y - first >= sinkReachRows) return false;
+            return collection.TryCollect(ball, new Vector2Int(ball.Cell.x, first - 1));
         }
 
         private bool LeadsDown(Vector2Int cell)

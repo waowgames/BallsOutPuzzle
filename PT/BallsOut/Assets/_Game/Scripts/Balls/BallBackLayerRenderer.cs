@@ -102,7 +102,7 @@ namespace BallsOut
             Vector3 view = cam != null ? root.InverseTransformDirection(cam.transform.forward) : Vector3.down;
             float sinkZ = view.y < -0.05f ? view.z / -view.y : 0f;
             int width = grid.Width, height = grid.Height;
-            int firstRow = grid.Board.Definition.lowerGridHeight * LevelDefinition.MicroResolution;
+            int firstRow = grid.Board.Definition.LowestBallRow;
 
             for (int y = firstRow; y < height; y++)
                 for (int x = 0; x < width; x++)

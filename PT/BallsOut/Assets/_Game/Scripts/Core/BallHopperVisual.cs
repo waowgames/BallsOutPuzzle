@@ -13,6 +13,9 @@ namespace BallsOut
         private const int RimTopMaterial = 2;
         private const int DepotFloorMaterial = 4;
         private const float NeckRadius = 0.42f;
+        // How far a bar runs past its last cell: under the frame, or just under a pocket wall's slat.
+        private const float FrameTuck = 0.15f;
+        private const float PostTuck = 0.03f;
         private const int NeckSteps = 10;
         private const string ShadowName = "Board Shadow";
         private const float ShadowPixelsPerCell = 12f;
@@ -82,6 +85,7 @@ namespace BallsOut
             if (level.hopperMicroRows > 0) PlanNeck();
             // Grid, reservoir and funnel share one base height, so their outline is a single unbroken rail.
             BuildLowerFrame();
+            BuildPockets();
             BuildReservoir();
             if (level.hopperMicroRows > 0) BuildHopper();
             if (level.HasConveyor) BuildConveyor();
@@ -90,6 +94,9 @@ namespace BallsOut
             rimEdges.Clear();
             BuildDivider();
             BoardRimMesh.Append(rimEdges, BoardRimMesh.Bar, level.macroCellSize, vertices, normals, triangles);
+            rimEdges.Clear();
+            BuildPocketWalls();
+            BoardRimMesh.Append(rimEdges, BoardRimMesh.Post, level.macroCellSize, vertices, normals, triangles);
             rimEdges.Clear();
             BuildReservoirDividers();
             if (level.HasConveyor) BuildConveyorSlats();
@@ -136,8 +143,17 @@ namespace BallsOut
 
         private static Vector2 XZ(Vector3 p) => new Vector2(p.x, p.z);
 
-        private bool Lower(int x, int y) => level.lowerGridMask.Get(new Vector2Int(x, y),
-            level.macroGridWidth, level.lowerGridHeight) != CellKind.Outside;
+        // Grid cells with a frame floor: usable or blocked. Pockets belong to the reservoir instead.
+        private bool Lower(int x, int y)
+        {
+            CellKind kind = level.lowerGridMask.Get(new Vector2Int(x, y), level.macroGridWidth, level.lowerGridHeight);
+            return kind == CellKind.Usable || kind == CellKind.Blocked;
+        }
+
+        private bool Pocket(int x, int y) => y == level.lowerGridHeight - 1 && level.IsPocket(x);
+
+        // Inside the board's outline below the reservoir: grid cells and pockets alike.
+        private bool Board(int x, int y) => Lower(x, y) || Pocket(x, y);
 
         private bool Depot(int x, int y) => level.ballAreaMask.Get(new Vector2Int(x, y),
             level.macroGridWidth, level.ballAreaMacroHeight) == CellKind.Usable;
@@ -151,12 +167,29 @@ namespace BallsOut
                     if (!Lower(x, y)) continue;
                     float left = x * s, right = left + s, bottom = y * s, top = bottom + s;
                     Floor(FrameFloorMaterial, left, right, bottom, top, 0.025f * s);
-                    if (!Lower(x - 1, y)) Rail(P(left, bottom), P(left, top));
-                    if (!Lower(x + 1, y)) Rail(P(right, top), P(right, bottom));
-                    if (!Lower(x, y - 1)) Rail(P(right, bottom), P(left, bottom));
+                    if (!Board(x - 1, y)) Rail(P(left, bottom), P(left, top));
+                    if (!Board(x + 1, y)) Rail(P(right, top), P(right, bottom));
+                    if (!Board(x, y - 1)) Rail(P(right, bottom), P(left, bottom));
                     bool joinsDepot = y == level.lowerGridHeight - 1 && Depot(x, 0);
-                    if (!Lower(x, y + 1) && !joinsDepot) Rail(P(left, top), P(right, top));
+                    if (!Board(x, y + 1) && !joinsDepot) Rail(P(left, top), P(right, top));
                 }
+        }
+
+        // A pocket is reservoir floor sunk into the grid's top row, from the row's bottom edge up.
+        private void BuildPockets()
+        {
+            float s = level.macroCellSize;
+            int y = level.lowerGridHeight - 1;
+            float bottom = y * s, top = level.DepotBottom;
+            for (int x = 0; x < level.macroGridWidth; x++)
+            {
+                if (!Pocket(x, y)) continue;
+                float left = x * s, right = left + s;
+                Floor(DepotFloorMaterial, left, right, bottom, top, level.DepotFloorHeight);
+                if (!Board(x - 1, y)) Rail(P(left, bottom), P(left, top));
+                if (!Board(x + 1, y)) Rail(P(right, top), P(right, bottom));
+                if (!Board(x, y - 1)) Rail(P(right, bottom), P(left, bottom));
+            }
         }
 
         private void BuildReservoir()
@@ -175,7 +208,7 @@ namespace BallsOut
                     Floor(DepotFloorMaterial, left, right, bottom, top, level.DepotFloorHeight);
                     if (!Depot(x - 1, y)) Rail(P(left, bottom), P(left, top));
                     if (!Depot(x + 1, y)) Rail(P(right, top), P(right, bottom));
-                    bool joinsGrid = y == 0 && Lower(x, level.lowerGridHeight - 1);
+                    bool joinsGrid = y == 0 && Board(x, level.lowerGridHeight - 1);
                     if (!Depot(x, y - 1) && !joinsGrid) Rail(P(right, bottom), P(left, bottom));
                     if (hopper && nextRow == endRow)
                     {
@@ -307,17 +340,45 @@ namespace BallsOut
         {
             float s = level.macroCellSize;
             float z = level.DepotBottom;
-            // Ends stop mid-frame so each cap hides inside it as a clean T.
-            float endExtension = 0.15f * s;
+            int top = level.lowerGridHeight - 1;
+            // Ends stop mid-frame so each cap hides inside it as a clean T; beside a pocket they
+            // end inside the pocket's post, whose top is flush with theirs, so they read as one piece.
             // The bar's lip faces the grid, so its body sits on the reservoir side of the seam.
             for (int x = 0; x < level.macroGridWidth; x++)
             {
-                if (!Lower(x, level.lowerGridHeight - 1) || !Depot(x, 0)) continue;
-                bool joinsLeft = Lower(x - 1, level.lowerGridHeight - 1) && Depot(x - 1, 0);
-                bool joinsRight = Lower(x + 1, level.lowerGridHeight - 1) && Depot(x + 1, 0);
-                float left = x * s - (joinsLeft ? 0f : endExtension);
-                float right = (x + 1) * s + (joinsRight ? 0f : endExtension);
+                if (!Lower(x, top) || !Depot(x, 0)) continue;
+                bool joinsLeft = Lower(x - 1, top) && Depot(x - 1, 0);
+                bool joinsRight = Lower(x + 1, top) && Depot(x + 1, 0);
+                float left = x * s - (joinsLeft ? 0f : Pocket(x - 1, top) ? PostTuck * s : FrameTuck * s);
+                float right = (x + 1) * s + (joinsRight ? 0f : Pocket(x + 1, top) ? PostTuck * s : FrameTuck * s);
                 Rail(P(left, z), P(right, z));
+            }
+            // A pocket's floor meets the grid row below it with the same bar.
+            float floor = level.PocketFloorZ;
+            for (int x = 0; x < level.macroGridWidth; x++)
+            {
+                if (!Pocket(x, top) || !Lower(x, top - 1)) continue;
+                bool joinsLeft = Pocket(x - 1, top) && Lower(x - 1, top - 1);
+                bool joinsRight = Pocket(x + 1, top) && Lower(x + 1, top - 1);
+                float left = x * s - (joinsLeft ? 0f : Lower(x - 1, top) ? PostTuck * s : FrameTuck * s);
+                float right = (x + 1) * s + (joinsRight ? 0f : Lower(x + 1, top) ? PostTuck * s : FrameTuck * s);
+                Rail(P(left, floor), P(right, floor));
+            }
+        }
+
+        // The post between a pocket and the grid cell beside it. Both ends sink into the bars they
+        // join (the pocket's floor bar below, the reservoir's divider above).
+        private void BuildPocketWalls()
+        {
+            float s = level.macroCellSize;
+            int top = level.lowerGridHeight - 1;
+            float from = level.PocketFloorZ + FrameTuck * s, to = level.DepotBottom + FrameTuck * s;
+            for (int boundary = 1; boundary < level.macroGridWidth; boundary++)
+            {
+                bool leftPocket = Pocket(boundary - 1, top), rightPocket = Pocket(boundary, top);
+                if (leftPocket == rightPocket) continue;
+                if (!Lower(leftPocket ? boundary : boundary - 1, top)) continue;
+                Rail(P(boundary * s, from), P(boundary * s, to));
             }
         }
 

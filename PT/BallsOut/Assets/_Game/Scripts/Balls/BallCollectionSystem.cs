@@ -8,7 +8,8 @@ namespace BallsOut
         private readonly BallMicroGrid grid;
         private readonly BoxFillSystem fill;
         private readonly BoxCompletionSystem completion;
-        private readonly int firstBallRow;
+        // Lowest ball row per macro column: a pocket column's floor is one macro row lower.
+        private readonly int[] firstBallRows;
         private readonly int collectionReachRows;
         private readonly int magnetMaxRemaining;
         private readonly int magnetReachRows;
@@ -22,7 +23,8 @@ namespace BallsOut
             this.grid = grid;
             this.fill = fill;
             this.completion = completion;
-            firstBallRow = grid.Board.Definition.lowerGridHeight * LevelDefinition.MicroResolution;
+            firstBallRows = new int[grid.Board.Width];
+            for (int x = 0; x < firstBallRows.Length; x++) firstBallRows[x] = grid.Board.Definition.ColumnFirstBallRow(x);
             // The ordinary downward intake already reaches the lowest two rows.
             collectionReachRows = Mathf.Clamp(sinkReachRows, 2, 3);
             this.magnetMaxRemaining = Mathf.Max(0, magnetMaxRemaining);
@@ -35,12 +37,11 @@ namespace BallsOut
         internal bool PullStragglers(bool inTransitOnly = false)
         {
             if (magnetMaxRemaining <= 0 || magnetReachRows <= 0) return false;
-            int mouthRow = firstBallRow - 1;
             bool any = false;
             BoxController previous = null;
             for (int x = 0; x < grid.Width; x++)
             {
-                BoxController box = MouthBox(x, mouthRow);
+                BoxController box = MouthBox(x);
                 // Each run of mouth columns under one box is handled once, from its left end.
                 if (box == null || box == previous) { previous = box; continue; }
                 previous = box;
@@ -48,27 +49,36 @@ namespace BallsOut
                     box.Capacity - box.CurrentFill > magnetMaxRemaining)
                     continue;
                 int right = x;
-                while (right + 1 < grid.Width && MouthBox(right + 1, mouthRow) == box) right++;
+                while (right + 1 < grid.Width && MouthBox(right + 1) == box) right++;
                 any |= PullInto(box, x, right);
             }
             return any;
         }
 
-        private BoxController MouthBox(int x, int mouthRow) => grid.Board.GetBox(BallMicroGrid.ToMacro(new Vector2Int(x, mouthRow)));
+        // First ball row over a micro column; its mouth is the row below.
+        internal int FirstBallRow(int microX)
+        {
+            int column = Mathf.Clamp(Mathf.FloorToInt((float)microX / LevelDefinition.MicroResolution), 0, firstBallRows.Length - 1);
+            return firstBallRows[column];
+        }
+
+        private BoxController MouthBox(int x) => grid.Board.GetBox(BallMicroGrid.ToMacro(new Vector2Int(x, FirstBallRow(x) - 1)));
 
         private bool PullInto(BoxController box, int left, int right)
         {
             float delay = 0f;
             bool any = false;
-            int top = Mathf.Min(grid.Height, firstBallRow + magnetReachRows);
-            // Lowest rows first, so the pile barely shifts.
-            for (int y = firstBallRow; y < top && box.CurrentFill < box.Capacity; y++)
+            // Lowest rows first, so the pile barely shifts. Rows count up from each column's own floor.
+            for (int dy = 0; dy < magnetReachRows && box.CurrentFill < box.Capacity; dy++)
                 for (int x = left - magnetReachColumns; x <= right + magnetReachColumns && box.CurrentFill < box.Capacity; x++)
                 {
+                    int y = FirstBallRow(x) + dy;
+                    if (y >= grid.Height) continue;
                     BallState ball = grid.Get(new Vector2Int(x, y));
                     if (ball == null || ball.Color != box.ActiveColor) continue;
                     // Never across a reservoir divider.
-                    if (!grid.CanTravel(ball.Cell, new Vector2Int(Mathf.Clamp(x, left, right), firstBallRow))) continue;
+                    int target = Mathf.Clamp(x, left, right);
+                    if (!grid.CanTravel(ball.Cell, new Vector2Int(target, FirstBallRow(target)))) continue;
                     Collect(ball, box, delay);
                     delay += MagnetStagger;
                     any = true;
@@ -78,8 +88,12 @@ namespace BallsOut
 
         public bool CanEnter(BallState ball, Vector2Int destination)
         {
-            int row = ball.Cell.y - firstBallRow;
+            int row = ball.Cell.y - FirstBallRow(ball.Cell.x);
             if (row < 0 || row >= collectionReachRows) return false;
+            // Only a column's mouth cell takes balls: a pocket ball never cuts the corner into
+            // the box under the grid cell beside it.
+            if (destination.y >= 0 && destination.y / LevelDefinition.MicroResolution != FirstBallRow(destination.x) / LevelDefinition.MicroResolution - 1)
+                return false;
             // Collection precedes the ball-area mask check: a box at the storage
             // boundary can accept balls, but an empty storage cell never can.
             BoxController box = grid.Board.GetBox(BallMicroGrid.ToMacro(destination));

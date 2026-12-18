@@ -6,6 +6,9 @@ namespace BallsOut
     {
         // Ball radius plus a wall's half-thickness, in macro cells.
         internal const float WallClearance = 0.15f;
+        // Half the thickness of the post between a pocket and the grid cell beside it.
+        internal const float PocketPostHalf = 0.06f;
+        private const float BallRadius = WallClearance - 0.035f;
         private readonly BallState[] occupants;
         private readonly bool[] mask;
         private readonly int[] visualReservations;
@@ -22,7 +25,7 @@ namespace BallsOut
             mask = new bool[occupants.Length];
             positions = new Vector3[occupants.Length];
             visualReservations = new int[board.Width * board.Height];
-            for (int y = board.Definition.lowerGridHeight * LevelDefinition.MicroResolution; y < Height; y++)
+            for (int y = board.Definition.LowestBallRow; y < Height; y++)
                 for (int x = 0; x < Width; x++)
                 {
                     Vector2Int cell = new Vector2Int(x, y);
@@ -75,7 +78,7 @@ namespace BallsOut
             return new Vector3(
                 x,
                 Mathf.Abs(noise) * Board.CellSize * 0.025f,
-                Board.Definition.BallRowZ(row) + noise * 0.025f * pitch);
+                Board.Definition.BallSiteZ(row) + noise * 0.025f * pitch);
         }
 
         // The lattice pitch ignores macro cells, so a chamber between walls (cutout edges or
@@ -91,19 +94,32 @@ namespace BallsOut
             while (!IsWall(right, macro.y)) right++;
             float first = level.BallColumnX(left * r, 0);
             float last = level.BallColumnX(right * r - 1, 1);
-            float min = (left + WallClearance) * Board.CellSize;
-            float max = (right - WallClearance) * Board.CellSize;
+            float min = (left + Clearance(left, macro.y)) * Board.CellSize;
+            float max = (right - Clearance(right, macro.y)) * Board.CellSize;
             float x = level.BallColumnX(cell.x, row);
             if (last - first > max - min)
                 return (min + max) * 0.5f + (x - (first + last) * 0.5f) * (max - min) / (last - first);
             return x + Mathf.Max(0f, min - first) + Mathf.Min(0f, max - last);
         }
 
+        // A pocket's wall to the grid is a thicker post than a reservoir slat.
+        private float Clearance(int boundary, int macroRow)
+        {
+            LevelDefinition level = Board.Definition;
+            if (macroRow != level.lowerGridHeight - 1 || level.IsPocket(boundary - 1) == level.IsPocket(boundary))
+                return WallClearance;
+            int grid = level.IsPocket(boundary - 1) ? boundary : boundary - 1;
+            CellKind kind = Board.GetCell(new Vector2Int(grid, macroRow));
+            return kind == CellKind.Usable || kind == CellKind.Blocked ? BallRadius + PocketPostHalf : WallClearance;
+        }
+
         private bool IsWall(int boundary, int macroRow)
         {
-            var dividers = Board.Definition.reservoirDividerColumns;
-            return Board.GetCell(new Vector2Int(boundary - 1, macroRow)) != CellKind.Usable ||
-                Board.GetCell(new Vector2Int(boundary, macroRow)) != CellKind.Usable ||
+            LevelDefinition level = Board.Definition;
+            var dividers = level.reservoirDividerColumns;
+            // Pocket cells count as reservoir; the boxes beside a pocket wall it in.
+            return !level.IsReservoirCell(new Vector2Int(boundary - 1, macroRow)) ||
+                !level.IsReservoirCell(new Vector2Int(boundary, macroRow)) ||
                 dividers != null && dividers.Contains(boundary);
         }
 

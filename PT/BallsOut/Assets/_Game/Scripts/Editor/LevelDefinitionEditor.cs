@@ -16,7 +16,8 @@ namespace BallsOut.Editor
             var level = (LevelDefinition)target;
             EditorGUILayout.Space();
             EditorGUILayout.HelpBox("Funnel: set Hopper Micro Rows to 0 to disable, or 6–8 for dense levels. " +
-                "Paint the lower mask to change the outer frame. Click cells to cycle usable / blocked / outside. " +
+                "Paint the lower mask to change the outer frame. Click cells to cycle usable / blocked / outside " +
+                "(the lower grid's top row also offers \"o\": a reservoir pocket of balls beside the boxes). " +
                 "After changing dimensions or boxes, rebuild the capacity-matched ball field.", MessageType.Info);
             DrawMask(level, level.lowerGridMask, level.lowerGridHeight, "Lower grid / outer frame", true);
             DrawMask(level, level.ballAreaMask, level.ballAreaMacroHeight, "Reservoir silhouette", false);
@@ -60,11 +61,16 @@ namespace BallsOut.Editor
                     Vector2Int cell = new Vector2Int(x, y);
                     CellKind kind = mask.Get(cell, level.macroGridWidth, height);
                     GUI.backgroundColor = kind == CellKind.Usable ? new Color(0.45f, 0.75f, 1f) :
-                        kind == CellKind.Blocked ? new Color(1f, 0.5f, 0.4f) : Color.gray;
-                    if (!GUILayout.Button(kind == CellKind.Usable ? "+" : kind == CellKind.Blocked ? "X" : "·", GUILayout.Width(22), GUILayout.Height(22))) continue;
+                        kind == CellKind.Blocked ? new Color(1f, 0.5f, 0.4f) :
+                        kind == CellKind.Reservoir ? new Color(1f, 0.85f, 0.35f) : Color.gray;
+                    if (!GUILayout.Button(kind == CellKind.Usable ? "+" : kind == CellKind.Blocked ? "X" :
+                        kind == CellKind.Reservoir ? "o" : "·", GUILayout.Width(22), GUILayout.Height(22))) continue;
                     Undo.RecordObject(level, "Paint level silhouette");
+                    // The lower grid's top row can also hold a reservoir pocket ("o").
+                    bool pocket = blocked && y == height - 1;
                     CellKind next = kind == CellKind.Outside ? CellKind.Usable :
-                        kind == CellKind.Usable && blocked ? CellKind.Blocked : CellKind.Outside;
+                        kind == CellKind.Usable && blocked ? CellKind.Blocked :
+                        kind == CellKind.Blocked && pocket ? CellKind.Reservoir : CellKind.Outside;
                     mask.overrides.RemoveAll(item => item.cell == cell);
                     if (next != mask.defaultKind) mask.overrides.Add(new CellOverride { cell = cell, kind = next });
                     EditorUtility.SetDirty(level);
@@ -100,7 +106,7 @@ namespace BallsOut.Editor
                 total += count;
             }
             var cells = new List<Vector2Int>();
-            for (int y = level.lowerGridHeight * LevelDefinition.MicroResolution; y < level.TotalHeight * LevelDefinition.MicroResolution; y++)
+            for (int y = level.LowestBallRow; y < level.TotalHeight * LevelDefinition.MicroResolution; y++)
                 for (int x = 0; x < level.macroGridWidth * LevelDefinition.MicroResolution; x++)
                     if (level.IsBallMicroCell(new Vector2Int(x, y))) cells.Add(new Vector2Int(x, y));
             if (total == 0 || total > cells.Count)
@@ -126,7 +132,7 @@ namespace BallsOut.Editor
         internal static void GenerateDenseField(LevelDefinition level)
         {
             level.balls.Clear();
-            for (int y = level.lowerGridHeight * LevelDefinition.MicroResolution; y < level.TotalHeight * LevelDefinition.MicroResolution; y++)
+            for (int y = level.LowestBallRow; y < level.TotalHeight * LevelDefinition.MicroResolution; y++)
                 for (int x = 0; x < level.macroGridWidth * LevelDefinition.MicroResolution; x++)
                 {
                     Vector2Int cell = new Vector2Int(x, y);

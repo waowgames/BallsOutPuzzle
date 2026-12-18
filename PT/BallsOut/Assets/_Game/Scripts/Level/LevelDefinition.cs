@@ -78,13 +78,48 @@ namespace BallsOut
             ? lowerGridMask.Get(cell, macroGridWidth, lowerGridHeight)
             : ballAreaMask.Get(cell - new Vector2Int(0, lowerGridHeight), macroGridWidth, ballAreaMacroHeight);
 
+        // A pocket: a top-row lower-grid cell marked Reservoir, under a usable reservoir cell. The
+        // reservoir dips one macro row into the grid there, beside the boxes on that row.
+        public bool IsPocket(int macroX) => lowerGridHeight > 0 &&
+            lowerGridMask.Get(new Vector2Int(macroX, lowerGridHeight - 1), macroGridWidth, lowerGridHeight) == CellKind.Reservoir &&
+            ballAreaMask.Get(new Vector2Int(macroX, 0), macroGridWidth, ballAreaMacroHeight) == CellKind.Usable;
+
+        public bool HasPockets
+        {
+            get
+            {
+                for (int x = 0; x < macroGridWidth; x++)
+                    if (IsPocket(x)) return true;
+                return false;
+            }
+        }
+
+        // Global micro row of the lowest ball site over a macro column; the cell below it is that column's mouth.
+        public int ColumnFirstBallRow(int macroX) => (IsPocket(macroX) ? lowerGridHeight - 1 : lowerGridHeight) * MicroResolution;
+
+        // Lowest ball row anywhere: one macro row lower than the reservoir floor when the level has pockets.
+        public int LowestBallRow => (HasPockets ? lowerGridHeight - 1 : lowerGridHeight) * MicroResolution;
+
+        // A pocket's floor is the grid row's bottom edge, so its bar lines up with the grid below.
+        public float PocketFloorZ => (lowerGridHeight - 1) * macroCellSize;
+
+        // Ball site depth. Pocket rows (negative) open up a little so the lowest one keeps the
+        // reservoir floor's clearance above the pocket's bar.
+        public float BallSiteZ(int row) => row >= 0 ? BallRowZ(row)
+            : Mathf.LerpUnclamped(BallRowZ(0), PocketFloorZ + macroCellSize * 0.47f, -row / (float)MicroResolution);
+
+        // Where balls may rest, in macro cells: the reservoir plus its pockets in the grid's top row.
+        public bool IsReservoirCell(Vector2Int macro) => macro.y >= lowerGridHeight
+            ? ballAreaMask.Get(macro - new Vector2Int(0, lowerGridHeight), macroGridWidth, ballAreaMacroHeight) == CellKind.Usable
+            : macro.y == lowerGridHeight - 1 && IsPocket(macro.x);
+
         public bool IsBallMicroCell(Vector2Int cell)
         {
             int width = macroGridWidth * MicroResolution;
             int firstRow = lowerGridHeight * MicroResolution;
             int lastRow = TotalHeight * MicroResolution;
-            if (cell.x < 0 || cell.x >= width || cell.y < firstRow || cell.y >= lastRow ||
-                GetCell(new Vector2Int(cell.x / MicroResolution, cell.y / MicroResolution)) != CellKind.Usable)
+            if (cell.x < 0 || cell.x >= width || cell.y < 0 || cell.y >= lastRow ||
+                !IsReservoirCell(new Vector2Int(cell.x / MicroResolution, cell.y / MicroResolution)))
                 return false;
             int row = cell.y - firstRow;
             if (hopperMicroRows == 0 || row < HopperStartRow) return true;

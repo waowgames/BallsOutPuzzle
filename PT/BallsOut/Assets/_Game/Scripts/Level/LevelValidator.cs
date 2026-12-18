@@ -21,6 +21,7 @@ namespace BallsOut
             { errors.Add("Use 0 hopper rows, or at least 4 with a width of 3+ and one full reservoir row below the funnel."); return; }
             ValidateMask(level.lowerGridMask, level.macroGridWidth, level.lowerGridHeight, "Lower", errors);
             ValidateMask(level.ballAreaMask, level.macroGridWidth, level.ballAreaMacroHeight, "Ball area", errors);
+            ValidatePockets(level, errors);
             if (level.reservoirDividerColumns != null)
             {
                 var dividers = new HashSet<int>();
@@ -291,6 +292,27 @@ namespace BallsOut
         {
             counts.TryGetValue(color, out long current);
             counts[color] = current + amount;
+        }
+
+        // Pockets (lower-grid cells of kind Reservoir) only sink the reservoir into the grid's top row.
+        private static void ValidatePockets(LevelDefinition level, List<string> errors)
+        {
+            if (level.ballAreaMask.defaultKind == CellKind.Reservoir || level.lowerGridMask.defaultKind == CellKind.Reservoir)
+                errors.Add("Reservoir pockets are per-cell overrides; neither mask may default to them.");
+            foreach (var item in level.ballAreaMask.overrides)
+                if (item.kind == CellKind.Reservoir) errors.Add($"Ball area: {item.cell} cannot be a pocket; pockets are lower-grid cells.");
+            bool any = false;
+            foreach (var item in level.lowerGridMask.overrides)
+            {
+                if (item.kind != CellKind.Reservoir) continue;
+                any = true;
+                if (item.cell.y != level.lowerGridHeight - 1)
+                    errors.Add($"Lower: pocket {item.cell} must be on the grid's top row.");
+                else if (level.ballAreaMask.Get(new Vector2Int(item.cell.x, 0), level.macroGridWidth, level.ballAreaMacroHeight) != CellKind.Usable)
+                    errors.Add($"Lower: pocket {item.cell} needs a usable reservoir cell above it.");
+            }
+            if (any && level.reservoirDividerColumns != null && level.reservoirDividerColumns.Count > 0)
+                errors.Add("Reservoir pockets cannot be combined with reservoir dividers.");
         }
 
         private static void ValidateMask(CellMask mask, int width, int height, string name, List<string> errors)

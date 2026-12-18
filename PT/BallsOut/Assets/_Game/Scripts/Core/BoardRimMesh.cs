@@ -70,6 +70,9 @@ namespace BallsOut
         internal static readonly Style Bar = CreateBar();
         // Thin reservoir partition; it tucks under the frame and bar tops at both ends.
         internal static readonly Style Slat = CreateSlat();
+        // The wall between a reservoir pocket and the grid: as tall as the bar, with a rounded top,
+        // so it merges with the bars it joins into one piece.
+        internal static readonly Style Post = CreatePost();
 
         internal static void Append(List<Edge> edges, Style style, float scale, List<Vector3> vertices,
             List<Vector3> normals, List<int>[] triangles)
@@ -304,6 +307,18 @@ namespace BallsOut
             Arc(profile, materials, new Vector2(0f, Height - 0.01f - half), half, 180f, 0f, 6, 3);
             Line(profile, materials, new Vector2(half, 0.1f), 2);
             return new Style(profile, materials, new Vector2(0.03f, 0.03f), new Vector2(0.03f, 0.03f));
+        }
+
+        private static Style CreatePost()
+        {
+            var profile = new List<Vector2>();
+            var materials = new List<int>();
+            float half = BallMicroGrid.PocketPostHalf;
+            profile.Add(new Vector2(-half, 0.02f));
+            Line(profile, materials, new Vector2(-half, Height - half), 2);
+            Arc(profile, materials, new Vector2(0f, Height - half), half, 180f, 0f, 8, 2);
+            Line(profile, materials, new Vector2(half, 0.02f), 2);
+            return new Style(profile, materials, new Vector2(half, half), new Vector2(half, half));
         }
 
         private static void Line(List<Vector2> profile, List<int> materials, Vector2 to, int material)

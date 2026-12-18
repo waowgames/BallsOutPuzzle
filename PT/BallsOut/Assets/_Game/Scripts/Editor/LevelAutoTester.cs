@@ -623,13 +623,12 @@ namespace BallsOut.EditorTools
             private float Heuristic(BoxController box, Vector2Int origin)
             {
                 LevelDefinition def = Rt.Board.Definition;
-                int mouthRow = def.lowerGridHeight - 1;
-                int first = def.lowerGridHeight * LevelDefinition.MicroResolution;
                 float score = 0f;
                 foreach (Vector2Int offset in box.Shape.Cells)
                 {
                     Vector2Int cell = origin + offset;
-                    if (cell.y != mouthRow) continue;
+                    int first = def.ColumnFirstBallRow(cell.x);
+                    if (cell.y != first / LevelDefinition.MicroResolution - 1) continue;
                     for (int mx = cell.x * 4; mx < cell.x * 4 + 4; mx++)
                     {
                         int seen = 0;
@@ -651,8 +650,6 @@ namespace BallsOut.EditorTools
             public bool Stranded()
             {
                 LevelDefinition def = Rt.Board.Definition;
-                int mouthRow = def.lowerGridHeight - 1;
-                int first = def.lowerGridHeight * LevelDefinition.MicroResolution;
                 var reach = new Dictionary<BallColorDefinition, HashSet<int>>();
                 foreach (BoxController box in Rt.Boxes)
                 {
@@ -664,6 +661,8 @@ namespace BallsOut.EditorTools
                         {
                             int x = ox + offset.x;
                             if (x < 0 || x >= def.macroGridWidth) continue;
+                            // A pocket column's mouth is one row lower.
+                            int mouthRow = def.ColumnFirstBallRow(x) / LevelDefinition.MicroResolution - 1;
                             bool fits = box.Shape.Cells.All(o =>
                             {
                                 var c = new Vector2Int(ox + o.x, mouthRow - offset.y + o.y);
@@ -681,7 +680,7 @@ namespace BallsOut.EditorTools
                 }
                 for (int mx = 0; mx < Rt.Balls.Width; mx++)
                 {
-                    BallState ball = Rt.Balls.Get(new Vector2Int(mx, first));
+                    BallState ball = Rt.Balls.Get(new Vector2Int(mx, def.ColumnFirstBallRow(mx / LevelDefinition.MicroResolution)));
                     if (ball == null) continue;
                     if (!reach.TryGetValue(ball.Color, out var set) || !set.Contains(mx)) return true;
                 }
@@ -708,7 +707,7 @@ namespace BallsOut.EditorTools
             {
                 var sb = new StringBuilder();
                 BallMicroGrid g = Rt.Balls;
-                int first = Rt.Board.Definition.lowerGridHeight * 4;
+                int first = Rt.Board.Definition.LowestBallRow;
                 var divs = Rt.Board.Definition.reservoirDividerColumns;
                 sb.AppendLine("dividers: " + string.Join(",", divs ?? new List<int>()) + "  remaining " + Remaining +
                     " feeder " + Rt.Feeder.Remaining);
@@ -732,7 +731,8 @@ namespace BallsOut.EditorTools
                     {
                         var c = new Vector2Int(x, y);
                         BoxController box = Rt.Board.GetBox(c);
-                        string cell = Rt.Board.GetCell(c) != CellKind.Usable ? "####" : Rt.Board.IsObstructed(c) ? "SSSS"
+                        string cell = Rt.Board.GetCell(c) == CellKind.Reservoir ? "oooo" :
+                            Rt.Board.GetCell(c) != CellKind.Usable ? "####" : Rt.Board.IsObstructed(c) ? "SSSS"
                             : box == null ? "  . " : (box.Id + (box.IsFrozen ? "*" : box.IsLocked ? "!" : " ")).PadRight(4).Substring(0, 4);
                         sb.Append(cell).Append("    ");
                     }

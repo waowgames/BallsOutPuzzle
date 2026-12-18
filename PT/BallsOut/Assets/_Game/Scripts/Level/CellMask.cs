@@ -4,7 +4,9 @@ using UnityEngine;
 
 namespace BallsOut
 {
-    public enum CellKind { Outside, Usable, Blocked }
+    // Reservoir: a lower-grid cell on the top row that the reservoir dips into (a pocket of balls
+    // beside the boxes). Boxes cannot enter it; it needs a usable reservoir cell above it.
+    public enum CellKind { Outside, Usable, Blocked, Reservoir }
     public enum BallSpecialType { Normal, Key }
     public enum BoxMoveAxis { Free, Horizontal, Vertical }
 

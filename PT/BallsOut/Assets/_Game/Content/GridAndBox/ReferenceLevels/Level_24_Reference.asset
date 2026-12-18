@@ -49,7 +49,7 @@ MonoBehaviour:
     startsLocked: 0
     lockId: 
     keyId: 
-    iceCount: 7
+    iceCount: 2
     initialFillCount: 0
     moveAxis: 0
     innerColor: {fileID: 0}
@@ -71,7 +71,7 @@ MonoBehaviour:
     startsLocked: 0
     lockId: 
     keyId: 
-    iceCount: 2
+    iceCount: 1
     initialFillCount: 0
     moveAxis: 0
     innerColor: {fileID: 0}
@@ -82,7 +82,7 @@ MonoBehaviour:
     startsLocked: 0
     lockId: 
     keyId: 
-    iceCount: 5
+    iceCount: 3
     initialFillCount: 0
     moveAxis: 0
     innerColor: {fileID: 0}
@@ -93,7 +93,7 @@ MonoBehaviour:
     startsLocked: 0
     lockId: 
     keyId: 
-    iceCount: 4
+    iceCount: 2
     initialFillCount: 0
     moveAxis: 0
     innerColor: {fileID: 0}
@@ -122,7 +122,7 @@ MonoBehaviour:
   - id: B_3
     shape: {fileID: 11400000, guid: 6746126625fa10c439f8c95749cc4133, type: 2}
     color: {fileID: 11400000, guid: 237743e2efbd56d0be3cfba803810368, type: 2}
-    startingMacroOrigin: {x: 4, y: 4}
+    startingMacroOrigin: {x: 4, y: 5}
     startsLocked: 0
     lockId: 
     keyId: 
@@ -166,7 +166,7 @@ MonoBehaviour:
   - id: Y_3
     shape: {fileID: 11400000, guid: 6746126625fa10c439f8c95749cc4133, type: 2}
     color: {fileID: 11400000, guid: cbc0309327b654142927117be2d062c8, type: 2}
-    startingMacroOrigin: {x: 4, y: 5}
+    startingMacroOrigin: {x: 2, y: 4}
     startsLocked: 0
     lockId: 
     keyId: 
@@ -177,7 +177,7 @@ MonoBehaviour:
   - id: Y_4
     shape: {fileID: 11400000, guid: 6746126625fa10c439f8c95749cc4133, type: 2}
     color: {fileID: 11400000, guid: cbc0309327b654142927117be2d062c8, type: 2}
-    startingMacroOrigin: {x: 2, y: 2}
+    startingMacroOrigin: {x: 4, y: 4}
     startsLocked: 0
     lockId: 
     keyId: 
