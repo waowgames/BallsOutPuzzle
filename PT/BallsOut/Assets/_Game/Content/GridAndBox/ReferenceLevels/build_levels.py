@@ -626,7 +626,7 @@ LEVELS = [
          layers=[[("C", None)], [("Y", None)], [("R", None)], [("B", None), ("G", None)]]),
     # Very hard: every colour in a column of its own, a padlock, a nested bar, a column-locked
     # green bar, and ice on the floor.
-    dict(n=49, width=7, lower=7, difficulty=2,
+    dict(n=49, width=7, lower=7, difficulty=2, time_limit=105,
          boxes=[box("S", "B", 0, 6), box("S", "R", 1, 6), box("S", "Y", 2, 6), box("S", "G", 3, 6),
                 box("S", "O", 4, 6), box("S", "C", 5, 6), box("S", "P", 6, 6),
                 box("H2", "G", 0, 5), box("S", "P", 2, 5, ice=4), box("H2", "R", 3, 5, key="orange"),
@@ -744,32 +744,47 @@ LEVELS = [
                 box("S", "C", 0, 1), box("H2", "B", 3, 0)],
          dividers=[3], mix={1: "checker"},
          layers=[[("C", None)], [("Y", None), ("B", None)]]),
-    # Hard: the green key bar drags a blue single on its chain; the red block waits for the key.
-    dict(n=60, width=6, lower=6, difficulty=1,
-         boxes=[box("S", "G", 0, 5), box("S", "R", 2, 5), box("S", "Y", 3, 5), box("S", "B", 5, 5),
-                box("H2", "G", 1, 3, key="red", link="a"), box("S", "B", 4, 3, link="a"),
-                box("S", "Y", 0, 2), box("S", "Y", 5, 2),
-                box("R6", "R", 0, 0, lock="red"), box("S", "B", 3, 1)],
-         dividers=[2, 3, 5],
-         layers=[[("R", None)], [("G", None)], [("B", None)], [("Y", None)]]),
-    # No chains: a nested red bar that takes black first, and frozen black and white singles.
-    dict(n=61, width=7, lower=5,
-         boxes=[box("S", "G", 0, 4), box("S", "W", 2, 4), box("S", "R", 4, 4), box("S", "Y", 6, 4),
-                box("H2", "R", 0, 2, inner="K"), box("S", "K", 3, 2, ice=2), box("H2", "G", 5, 2),
-                box("S", "Y", 2, 1), box("S", "W", 4, 1, ice=3),
-                box("S", "G", 0, 0), box("H2", "Y", 5, 0)],
-         # Red and yellow pour in stripes on the left, white and green on the right.
-         dividers=[3, 4], mix={0: "stripes", 2: "stripes"},
-         layers=[[("R", None), ("Y", None)], [("K", None)], [("W", None), ("G", None)]]),
-    # Hard: a nested pink bar chained to a cyan single, and a frozen orange bar chained to
-    # another cyan single on the floor.
-    dict(n=62, width=6, lower=6, difficulty=1,
-         boxes=[box("S", "P", 0, 5), box("S", "C", 1, 5), box("S", "O", 3, 5), box("S", "P", 5, 5),
-                box("S", "O", 0, 3), box("H2", "P", 2, 3, inner="O", link="a"), box("S", "C", 5, 3, link="a"),
-                box("H2", "C", 0, 1, ice=4), box("S", "P", 3, 1),
-                box("H2", "O", 2, 0, ice=2, link="b"), box("S", "C", 5, 0, link="b")],
+    # Hard: a bottle-shaped board. Everything below has to climb a three-cell neck; the key bar on the
+    # floor opens the blue padlock.
+    dict(n=60, width=7, lower=8, difficulty=1, time_limit=210,
+         boxes=[box("V2", "R", 3, 6), box("V2", "O", 5, 6), box("L3D", "Y", 2, 1),
+                box("S", "G", 2, 4), box("V2", "G", 4, 3, link="a"), box("L3B", "B", 0, 1, lock="k1"),
+                box("H2", "O", 1, 3), box("H2", "R", 5, 3), box("H2", "R", 1, 6),
+                box("L3A", "G", 5, 0), box("H2", "G", 2, 5), box("H2", "R", 3, 0),
+                box("S", "Y", 5, 2), box("S", "B", 2, 7), box("H2", "O", 0, 0, key="k1"),
+                box("L3A", "B", 0, 6, link="a"), box("V2", "Y", 4, 1)],
+         lower_outside=[(0, 4), (0, 5), (1, 4), (1, 5), (5, 4), (5, 5), (6, 4), (6, 5)],
+         chains={"a": 2},
          dividers=[2, 4],
-         layers=[[("O", None)], [("P", None)], [("C", None)]]),
+         layers=[[("B", 33), ("G", 21), ("O", 21), ("G", 33)],
+                 [("O", 21), ("G", 30), ("Y", 9), ("R", 21), ("B", 33)],
+                 [("B", 9), ("R", 63), ("O", 21), ("Y", 54)]]),
+    # A ring: the boxes climb one of two side corridors around the hole in the middle.
+    dict(n=61, width=7, lower=7, time_limit=210,
+         boxes=[box("S", "K", 0, 0), box("H2", "K", 0, 3), box("S", "G", 2, 0),
+                box("H2", "R", 4, 1), box("H3", "G", 2, 6), box("H2", "Y", 3, 0),
+                box("V2", "R", 6, 3), box("H2", "W", 5, 0), box("H2", "Y", 1, 1, ice=4),
+                box("S", "G", 5, 3, ice=5), box("L3C", "W", 0, 5), box("TD", "Y", 4, 4),
+                box("H2", "R", 5, 6), box("S", "W", 1, 4), box("V2", "K", 6, 1),
+                box("V2", "R", 0, 1, inner="W")],
+         lower_outside=[(2, 2), (2, 3), (2, 4), (3, 2), (3, 3), (3, 4), (4, 2), (4, 3), (4, 4)],
+         dividers=[2, 5],
+         layers=[[("W", 33), ("K", 21), ("Y", 21), ("K", 21)],
+                 [("R", 21), ("W", 30), ("R", 21), ("W", 21), ("R", 21), ("G", 18), ("Y", 21)],
+                 [("G", 33), ("Y", 45), ("K", 9), ("R", 21)]]),
+    # Hard: an S-shaped board whose two-cell passages sit on opposite sides.
+    dict(n=62, width=6, lower=8, difficulty=1, time_limit=180,
+         boxes=[box("H2", "G", 3, 0, ice=4), box("S", "O", 0, 0), box("S", "G", 0, 2),
+                box("Q", "B", 4, 4, inner="C"), box("H2", "O", 0, 4), box("H2", "O", 3, 6),
+                box("V2", "P", 1, 0), box("H2", "B", 3, 7), box("H2", "C", 2, 1, ice=5),
+                box("L3A", "B", 2, 3), box("H2", "P", 4, 3, link="a"), box("S", "P", 5, 1),
+                box("L3C", "C", 0, 6), box("H2", "G", 1, 7), box("H2", "C", 0, 3, link="a")],
+         lower_outside=[(0, 5), (1, 5), (2, 2), (2, 5), (3, 2), (3, 5), (4, 2), (5, 2)],
+         chains={"a": 2},
+         dividers=[2, 4],
+         layers=[[("C", 70), ("P", 30), ("C", 21)],
+                 [("G", 21), ("O", 42), ("G", 9), ("P", 21), ("O", 9), ("G", 21)],
+                 [("C", 33), ("B", 103)]]),
     # The tube over the middle column pours white, then black; the black bar is chained to a
     # blue single that has to come along.
     dict(n=63, width=5, lower=5,
@@ -879,14 +894,15 @@ LEVELS = [
          layers=[[]],
          conveyor=(3, [("R", 42), ("B", 18), ("Y", 18), ("G", 42), ("R", 98), ("B", 42), ("Y", 98),
                        ("G", 98), ("B", 66)], 3)),
-    # Rails: the red bar only slides sideways and the blue column only up and down.
+    # Rails: the red bar only slides sideways; the blue column only slides up and down, so it stands
+    # beside the gate, where the pile always reaches.
     dict(n=74, width=6, lower=5, fill_layers=2,
-         boxes=[box("H2", "R", 0, 4, axis="H"), box("S", "G", 2, 4), box("S", "B", 3, 4), box("H2", "Y", 4, 4),
-                box("V2", "B", 0, 2, axis="V"), box("Q", "G", 2, 2), box("V2", "R", 5, 2),
-                box("H2", "Y", 0, 0), box("H2", "R", 2, 0), box("H2", "G", 4, 0)],
+         boxes=[box("H2", "R", 0, 4, axis="H"), box("S", "G", 2, 4), box("S", "B", 3, 4),
+                box("H2", "Y", 4, 4), box("V2", "B", 4, 2, axis="V"), box("Q", "G", 0, 2),
+                box("V2", "R", 5, 2), box("H2", "Y", 0, 0), box("H2", "R", 2, 0),
+                box("H2", "G", 4, 0)],
          layers=[[]],
-         conveyor=(3, [("R", 42), ("G", 18), ("B", 18), ("Y", 42), ("G", None), ("R", None), ("B", None),
-                       ("Y", None), ("G", None), ("R", None)], 3)),
+         conveyor=(5, [("R", 42), ("G", 18), ("B", 18), ("Y", 42), ("G", None), ("R", None), ("B", None), ("Y", None), ("G", None), ("R", None)], 3)),
     # Hard: the white key bar drags an orange single on its chain, a frozen cyan bar, and the
     # padlocked pink square in the middle.
     dict(n=75, width=7, lower=6, fill_layers=2, difficulty=1,
@@ -901,7 +917,7 @@ LEVELS = [
                        ("W", None), ("P", None), ("O", None), ("C", None)], 3)),
     # Very hard: four runs of belt and five colours; the big green block opens once the red key bar
     # is done, and green comes last down the belt.
-    dict(n=76, width=7, lower=6, fill_layers=2, difficulty=2,
+    dict(n=76, width=7, lower=6, fill_layers=2, difficulty=2, time_limit=120,
          boxes=[box("S", "B", 0, 5), box("S", "R", 1, 5), box("S", "G", 2, 5), box("S", "Y", 4, 5),
                 box("S", "P", 5, 5), box("S", "B", 6, 5),
                 box("H2", "R", 0, 4, key="green"), box("S", "Y", 3, 4), box("H2", "P", 5, 4),
@@ -1018,6 +1034,35 @@ LEVELS = [
 ]
 # Levels 87-186 come from level_generator.py: seeded boards that mix every mechanic above.
 LEVELS += generated_levels(87, 100)
+# Hand-picked replacements for generated boards: more boxes and balls behind narrow passages.
+REPLACEMENTS = [
+    dict(n=88, width=8, lower=8, fill_layers=2, time_limit=240,
+         boxes=[box("H2", "G", 0, 2, inner="C"), box("H2", "B", 5, 6), box("V2", "C", 4, 1),
+                box("L3C", "C", 1, 6), box("L3D", "U", 2, 1), box("V2", "W", 7, 3),
+                box("V2", "C", 7, 1), box("L3A", "B", 3, 5, ice=2), box("H2", "B", 2, 3, link="a"),
+                box("S", "G", 7, 6), box("L3B", "W", 4, 2), box("S", "R", 3, 7),
+                box("H3", "G", 4, 7), box("V2", "U", 0, 6, link="a"), box("V2", "R", 6, 2),
+                box("S", "R", 0, 0), box("H2", "U", 3, 0), box("S", "G", 6, 0)],
+         lower_outside=[(1, 4), (1, 5), (2, 4), (2, 5), (5, 4), (5, 5), (6, 4), (6, 5)],
+         chains={"a": 2},
+         dividers=[2, 4, 6],
+         layers=[[("C", 66), ("R", 42), ("C", 42), ("W", 42), ("R", 18)],
+                 [("R", 18), ("C", 42), ("U", 42), ("W", 66), ("U", 42)],
+                 [("B", 84), ("U", 66), ("C", 42), ("G", 18)],
+                 [("G", 84), ("B", 66), ("G", 42)]]),
+    dict(n=91, width=8, lower=7, fill_layers=2, time_limit=210, gate_width=2,
+         boxes=[box("L3A", "U", 0, 2), box("Q", "R", 0, 0), box("H2", "Y", 4, 0),
+                box("V2", "U", 4, 4, ice=1), box("S", "U", 7, 0), box("L3A", "G", 6, 5),
+                box("V2", "G", 3, 2), box("S", "R", 7, 1), box("Q", "U", 6, 2),
+                box("H2", "Y", 2, 6), box("S", "K", 3, 1), box("H2", "G", 4, 3),
+                box("H2", "K", 5, 1), box("V2", "R", 1, 5), box("V2", "G", 2, 2),
+                box("H2", "K", 2, 5, link="a"), box("H2", "Y", 4, 2, link="a")],
+         lower_outside=[(0, 4), (1, 4), (2, 4), (5, 4), (6, 4), (7, 4)],
+         chains={"a": 2},
+         layers=[[]],
+         conveyor=(4, [("R", 42), ("G", 66), ("Y", 42), ("K", 42), ("G", 84), ("U", 66), ("K", 18), ("Y", 42), ("G", 42), ("U", 60), ("K", 42), ("Y", 42), ("U", 98), ("R", 116)], 3)),
+]
+LEVELS = [next((r for r in REPLACEMENTS if r["n"] == level["n"]), level) for level in LEVELS]
 
 
 def prepare_palette():
@@ -1439,7 +1484,7 @@ MonoBehaviour:
   m_Name: Level_{n:02d}_Reference
   m_EditorClassIdentifier: 
   levelPrefab: {{fileID: 1903656605721246596, guid: 41b36d7bcac348d4baa631aacfacb93c, type: 3}}
-  timeLimitSeconds: {TIME_LIMITS[level.get("difficulty", 0)]}
+  timeLimitSeconds: {level.get("time_limit", TIME_LIMITS[level.get("difficulty", 0)])}
 {difficulty}  macroGridWidth: {width}
   lowerGridHeight: {lower}
   ballAreaMacroHeight: {upper}
@@ -1490,7 +1535,8 @@ MonoBehaviour:
             body += "".join(f"    - color: {reference(colors[color])}\n      count: {count}\n" for color, count in queue)
     if conveyor:
         column, runs, queue = conveyor
-        body += f"  conveyor:\n    column: {column}\n    runs: {runs}\n    queue:\n"
+        gate = f"    gateWidth: {level['gate_width']}\n" if level.get("gate_width", 1) > 1 else ""
+        body += f"  conveyor:\n    column: {column}\n{gate}    runs: {runs}\n    queue:\n"
         body += "".join(f"    - color: {reference(colors[color])}\n      count: {count}\n" for color, count in queue)
     if obstacles:
         body += "  obstacles:\n"

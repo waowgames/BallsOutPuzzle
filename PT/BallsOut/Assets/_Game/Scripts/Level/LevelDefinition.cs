@@ -26,7 +26,7 @@ namespace BallsOut
         public List<BallSpawnData> balls = new List<BallSpawnData>();
         [Tooltip("Tubes on the reservoir's top edge. Each drops its queue into the top row below it whenever a site there is free.")]
         public List<BallFeederData> feeders = new List<BallFeederData>();
-        [Tooltip("Conveyor over the reservoir: its queue rides a serpentine track down to a one-column gate. Empty queue = no conveyor.")]
+        [Tooltip("Conveyor over the reservoir: its queue rides a serpentine track down to a gate. Empty queue = no conveyor.")]
         public BallConveyorData conveyor = new BallConveyorData();
         [Tooltip("Stone blocks over lower-grid cells. Boxes cannot pass them; every completed box chips one off " +
             "their count, and at zero they crumble and free their cells.")]

@@ -65,6 +65,8 @@ namespace BallsOut
     {
         [Tooltip("Macro column of the reservoir's top edge the conveyor's gate pours into.")]
         public int column;
+        [Tooltip("Columns the gate opens over, counted from its column toward the side the lowest run comes from.")]
+        [Min(1)] public int gateWidth = 1;
         [Tooltip("One-cell-wide runs of track stacked over the reservoir, joined by U-turns.")]
         [Range(1, 4)] public int runs = 3;
         [Tooltip("Balls on the belt, first out first: each segment carries its count of one color.")]

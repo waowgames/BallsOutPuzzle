@@ -276,6 +276,8 @@ namespace BallsOut
             if (conveyor.runs < 1 || conveyor.runs > 4) errors.Add("Conveyor: use 1 to 4 runs.");
             if (conveyor.column < 0 || conveyor.column >= level.macroGridWidth)
                 errors.Add($"Conveyor: gate column {conveyor.column} is outside the board.");
+            else if (ConveyorTrack.GateLeft(level) < 0 || ConveyorTrack.GateRight(level) >= level.macroGridWidth)
+                errors.Add($"Conveyor: a gate {conveyor.gateWidth} columns wide does not fit at column {conveyor.column}.");
             for (int x = 0; x < level.macroGridWidth; x++)
                 if (level.ballAreaMask.Get(new Vector2Int(x, level.ballAreaMacroHeight - 1),
                         level.macroGridWidth, level.ballAreaMacroHeight) != CellKind.Usable)

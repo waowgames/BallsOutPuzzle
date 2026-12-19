@@ -352,8 +352,9 @@ namespace BallsOut
             float s = level.macroCellSize;
             int width = level.macroGridWidth, column = level.conveyor.column, runs = ConveyorTrack.Runs(level);
             float tuck = 0.15f * s, z = ConveyorTrack.Base(level);
-            if (column > 0) Rail(P(-tuck, z), P(column * s, z));
-            if (column < width - 1) Rail(P((column + 1) * s, z), P(width * s + tuck, z));
+            int gateLeft = ConveyorTrack.GateLeft(level), gateRight = ConveyorTrack.GateRight(level);
+            if (gateLeft > 0) Rail(P(-tuck, z), P(gateLeft * s, z));
+            if (gateRight < width - 1) Rail(P((gateRight + 1) * s, z), P(width * s + tuck, z));
             float pocketTop = z + s + (runs == 1 ? tuck : 0f);
             if (ConveyorTrack.FirstLeft(level) && column < width - 1)
                 Rail(P((column + 1) * s, pocketTop), P((column + 1) * s, z));

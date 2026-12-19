@@ -123,6 +123,7 @@ class Level:
             self.balls[(int(x), int(y))] = self.color_index(colors[guid])
         # Feeder tubes: (macro column, queued colors first out first).
         self.feeders = []
+        self.gate = None
         if "\n  feeders:\n" in text:
             for chunk in text.split("\n  feeders:\n", 1)[1].split("  - column: ")[1:]:
                 queue = []
@@ -137,7 +138,12 @@ class Level:
                                           block.group(1)):
                 queue.extend([self.color_index(colors[guid])] * int(count))
             if queue:
-                self.feeders.append((int(re.search(r"column: (\d+)", block.group(1)).group(1)), bytes(queue)))
+                column = int(re.search(r"column: (\d+)", block.group(1)).group(1))
+                wide = re.search(r"gateWidth: (\d+)", block.group(1))
+                # A wider gate opens toward the side the lowest run comes from (ConveyorTrack.GateLeft).
+                step = -1 if column + 0.5 >= self.width * 0.5 else 1
+                self.gate = [column + step * i for i in range(int(wide.group(1)) if wide else 1)]
+                self.feeders.append((column, bytes(queue)))
 
     def color_index(self, name):
         if name not in self.color_names:
@@ -345,7 +351,7 @@ class Game:
                     changed = True
             # BallFeederSystem.Feed: each tube tops up the free sites of the row under it.
             for t, (column, queue) in enumerate(self.level.feeders):
-                for x in range(column * R, column * R + R):
+                for x in (c * R + i for c in self.level.gate or (column,) for i in range(R)):
                     if fed[t] < len(queue) and is_ball[top + x] and not balls[top + x]:
                         balls[top + x] = queue[fed[t]]
                         fed[t] += 1

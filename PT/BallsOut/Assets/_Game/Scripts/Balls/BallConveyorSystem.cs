@@ -15,7 +15,8 @@ namespace BallsOut
         private const int Lanes = ConveyorTrack.Lanes;
         private readonly BallMicroGrid grid;
         private readonly BallPool pool;
-        private readonly int column;
+        // First micro column of each gate cell, the one the belt bends into first.
+        private readonly int[] gate = Array.Empty<int>();
         private readonly int topRow;
         private readonly List<BallColorDefinition> queue = new List<BallColorDefinition>();
         private readonly ConveyorTrack.Belt belt;
@@ -39,7 +40,9 @@ namespace BallsOut
             LevelDefinition level = grid.Board.Definition;
             topRow = grid.Height - 1;
             if (!level.HasConveyor) return;
-            column = level.conveyor.column;
+            gate = new int[ConveyorTrack.GateWidth(level)];
+            for (int i = 0; i < gate.Length; i++)
+                gate[i] = (level.conveyor.column + (ConveyorTrack.FirstLeft(level) ? -i : i)) * R;
             foreach (FeederSegment segment in level.conveyor.queue)
                 for (int i = 0; i < segment.count; i++) queue.Add(segment.color);
             belt = new ConveyorTrack.Belt(level, visualHeight);
@@ -56,9 +59,9 @@ namespace BallsOut
         internal bool Feed(Action<BallState, Vector3> launch)
         {
             int released = 0, headRow = HeadRow;
-            for (int i = 0; i < R && Remaining > 0; i++)
+            for (int i = 0; i < gate.Length * R && Remaining > 0; i++)
             {
-                var cell = new Vector2Int(column * R + i, topRow);
+                var cell = new Vector2Int(gate[i / R] + i % R, topRow);
                 if (!grid.IsEmpty(cell)) continue;
                 var ball = new BallState(queue[next], cell);
                 grid.Add(ball);

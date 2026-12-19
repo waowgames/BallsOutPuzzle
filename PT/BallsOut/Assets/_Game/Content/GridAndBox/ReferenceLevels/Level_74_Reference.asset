@@ -70,7 +70,7 @@ MonoBehaviour:
   - id: B_2
     shape: {fileID: 11400000, guid: c74de5f3403528c46a70d3a2fb982c9b, type: 2}
     color: {fileID: 11400000, guid: 237743e2efbd56d0be3cfba803810368, type: 2}
-    startingMacroOrigin: {x: 0, y: 2}
+    startingMacroOrigin: {x: 4, y: 2}
     startsLocked: 0
     lockId: ''
     keyId: ''
@@ -80,7 +80,7 @@ MonoBehaviour:
   - id: G_2
     shape: {fileID: 11400000, guid: b665169a0dfc5014abfbe8d6224601f6, type: 2}
     color: {fileID: 11400000, guid: cbd5292069869824980827ded4b22646, type: 2}
-    startingMacroOrigin: {x: 2, y: 2}
+    startingMacroOrigin: {x: 0, y: 2}
     startsLocked: 0
     lockId: ''
     keyId: ''
@@ -129,7 +129,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 237743e2efbd56d0be3cfba803810368, type: 2}
   - {fileID: 11400000, guid: cbc0309327b654142927117be2d062c8, type: 2}
   conveyor:
-    column: 3
+    column: 5
     runs: 3
     queue:
     - color: {fileID: 11400000, guid: 5e241ebf44e653b88e559d520f7e2b20, type: 2}

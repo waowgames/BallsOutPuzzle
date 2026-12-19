@@ -5,11 +5,11 @@ namespace BallsOut
 {
     // Geometry of the conveyor over the reservoir, in board-local space. One-cell-wide runs are
     // stacked above the reservoir's top edge and joined by U-turns at alternate walls. The lowest run
-    // bends down into a one-column gate over the reservoir; the highest one starts at a short chute
+    // bends down into a gate over the reservoir; the highest one starts at a short chute
     // through the top frame, where balls come in. Thin slats wall the runs off from each other.
     internal static class ConveyorTrack
     {
-        // Four lanes of balls ride side by side, which is also the gate's width in reservoir columns.
+        // Four lanes of balls ride side by side, which is also a one-cell gate's width in reservoir columns.
         internal const int Lanes = 4;
         // Lane and row spacing in macro cells: four lanes fit a one-cell run between its slats.
         internal const float Pitch = 0.23f;
@@ -26,6 +26,11 @@ namespace BallsOut
 
         // Traced back from the gate, the lowest run heads for the farther wall, so it is as long as possible.
         internal static bool FirstLeft(LevelDefinition level) => level.conveyor.column + 0.5f >= level.macroGridWidth * 0.5f;
+        // The gate widens under the lowest run, so the belt's path stays the same at any width.
+        internal static int GateWidth(LevelDefinition level) => Mathf.Max(1, level.conveyor.gateWidth);
+        internal static int GateLeft(LevelDefinition level) =>
+            FirstLeft(level) ? level.conveyor.column - GateWidth(level) + 1 : level.conveyor.column;
+        internal static int GateRight(LevelDefinition level) => GateLeft(level) + GateWidth(level) - 1;
         // Run k heads left when k and the first run agree; the chute sits where the top run ends.
         internal static bool HeadsLeft(LevelDefinition level, int run) => FirstLeft(level) == (run % 2 == 0);
         internal static bool ChuteLeft(LevelDefinition level) => HeadsLeft(level, Runs(level) - 1);
