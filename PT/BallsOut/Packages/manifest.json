@@ -2,7 +2,7 @@
   "dependencies": {
     "com.adjust.sdk": "https://github.com/adjust/unity_sdk.git?path=Assets/Adjust#v5.6.0",
     "com.applovin.mediation.ads": "8.6.3",
-    "com.lionstudios.release.bundle": "2.4.0",
+    "com.lionstudios.release.bundle": "2.5.0",
     "com.lionstudios.release.facebook.unity-sdk": "18.1.1",
     "com.unity.ai.navigation": "2.0.10",
     "com.unity.collab-proxy": "2.11.3",

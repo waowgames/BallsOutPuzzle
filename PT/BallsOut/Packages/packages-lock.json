@@ -24,15 +24,15 @@
       "url": "https://package.openupm.com"
     },
     "com.lionstudios.release.bundle": {
-      "version": "2.4.0",
+      "version": "2.5.0",
       "depth": 0,
       "source": "registry",
       "dependencies": {
-        "com.lionstudios.release.lionkitcore": "4.3.0",
-        "com.lionstudios.release.lionsdkservice": "4.3.0",
-        "com.lionstudios.release.lionanalytics": "4.3.0",
-        "com.lionstudios.release.iap": "2.3.0",
-        "com.lionstudios.release.lionads": "4.4.0",
+        "com.lionstudios.release.lionkitcore": "4.4.0",
+        "com.lionstudios.release.lionsdkservice": "4.4.0",
+        "com.lionstudios.release.lionanalytics": "4.4.0",
+        "com.lionstudios.release.iap": "2.4.0",
+        "com.lionstudios.release.lionads": "4.5.0",
         "com.lionstudios.release.splash": "2.1.0"
       },
       "url": "http://packages.lionstudios.cc:4873"
@@ -45,35 +45,35 @@
       "url": "http://packages.lionstudios.cc:4873"
     },
     "com.lionstudios.release.iap": {
-      "version": "2.3.0",
+      "version": "2.4.0",
       "depth": 1,
       "source": "registry",
       "dependencies": {
-        "com.lionstudios.release.lionanalytics": "4.3.0"
+        "com.lionstudios.release.lionanalytics": "4.4.0"
       },
       "url": "http://packages.lionstudios.cc:4873"
     },
     "com.lionstudios.release.lionads": {
-      "version": "4.4.0",
+      "version": "4.5.0",
       "depth": 1,
       "source": "registry",
       "dependencies": {
-        "com.lionstudios.release.lionkitcore": "4.3.0",
-        "com.lionstudios.release.lionanalytics": "4.3.0"
+        "com.lionstudios.release.lionkitcore": "4.4.0",
+        "com.lionstudios.release.lionanalytics": "4.4.0"
       },
       "url": "http://packages.lionstudios.cc:4873"
     },
     "com.lionstudios.release.lionanalytics": {
-      "version": "4.3.0",
+      "version": "4.4.0",
       "depth": 1,
       "source": "registry",
       "dependencies": {
-        "com.lionstudios.release.lionkitcore": "4.3.0"
+        "com.lionstudios.release.lionkitcore": "4.4.0"
       },
       "url": "http://packages.lionstudios.cc:4873"
     },
     "com.lionstudios.release.lionkitcore": {
-      "version": "4.3.0",
+      "version": "4.4.0",
       "depth": 1,
       "source": "registry",
       "dependencies": {
@@ -84,13 +84,13 @@
       "url": "http://packages.lionstudios.cc:4873"
     },
     "com.lionstudios.release.lionsdkservice": {
-      "version": "4.3.0",
+      "version": "4.4.0",
       "depth": 1,
       "source": "registry",
       "dependencies": {
-        "com.lionstudios.release.lionkitcore": "4.3.0",
+        "com.lionstudios.release.lionkitcore": "4.4.0",
         "com.unity.nuget.newtonsoft-json": "3.0.2",
-        "com.lionstudios.release.lionanalytics": "4.3.0"
+        "com.lionstudios.release.lionanalytics": "4.4.0"
       },
       "url": "http://packages.lionstudios.cc:4873"
     },
