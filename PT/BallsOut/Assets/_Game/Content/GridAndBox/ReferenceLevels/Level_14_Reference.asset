@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Level_14_Reference
   m_EditorClassIdentifier: 
   levelPrefab: {fileID: 1903656605721246596, guid: 41b36d7bcac348d4baa631aacfacb93c, type: 3}
-  timeLimitSeconds: 180
+  timeLimitSeconds: 210
   macroGridWidth: 6
   lowerGridHeight: 8
   ballAreaMacroHeight: 5
@@ -45,7 +45,7 @@ MonoBehaviour:
     startsLocked: 0
     lockId: ''
     keyId: ''
-    iceCount: 8
+    iceCount: 5
     initialFillCount: 0
   - id: R_1
     shape: {fileID: 11400000, guid: b665169a0dfc5014abfbe8d6224601f6, type: 2}
@@ -54,7 +54,7 @@ MonoBehaviour:
     startsLocked: 0
     lockId: ''
     keyId: ''
-    iceCount: 10
+    iceCount: 6
     initialFillCount: 0
   - id: B_1
     shape: {fileID: 11400000, guid: b665169a0dfc5014abfbe8d6224601f6, type: 2}
@@ -63,7 +63,7 @@ MonoBehaviour:
     startsLocked: 0
     lockId: ''
     keyId: ''
-    iceCount: 4
+    iceCount: 3
     initialFillCount: 0
   - id: Y_1
     shape: {fileID: 11400000, guid: b665169a0dfc5014abfbe8d6224601f6, type: 2}
@@ -72,70 +72,7 @@ MonoBehaviour:
     startsLocked: 0
     lockId: ''
     keyId: ''
-    iceCount: 6
-    initialFillCount: 0
-  - id: G_2
-    shape: {fileID: 11400000, guid: 6746126625fa10c439f8c95749cc4133, type: 2}
-    color: {fileID: 11400000, guid: cbd5292069869824980827ded4b22646, type: 2}
-    startingMacroOrigin: {x: 2, y: 7}
-    startsLocked: 0
-    lockId: ''
-    keyId: ''
-    iceCount: 0
-    initialFillCount: 0
-  - id: R_2
-    shape: {fileID: 11400000, guid: 6746126625fa10c439f8c95749cc4133, type: 2}
-    color: {fileID: 11400000, guid: 5e241ebf44e653b88e559d520f7e2b20, type: 2}
-    startingMacroOrigin: {x: 3, y: 7}
-    startsLocked: 0
-    lockId: ''
-    keyId: ''
-    iceCount: 0
-    initialFillCount: 0
-  - id: R_3
-    shape: {fileID: 11400000, guid: 6746126625fa10c439f8c95749cc4133, type: 2}
-    color: {fileID: 11400000, guid: 5e241ebf44e653b88e559d520f7e2b20, type: 2}
-    startingMacroOrigin: {x: 3, y: 6}
-    startsLocked: 0
-    lockId: ''
-    keyId: ''
-    iceCount: 0
-    initialFillCount: 0
-  - id: G_3
-    shape: {fileID: 11400000, guid: 6746126625fa10c439f8c95749cc4133, type: 2}
-    color: {fileID: 11400000, guid: cbd5292069869824980827ded4b22646, type: 2}
-    startingMacroOrigin: {x: 4, y: 6}
-    startsLocked: 0
-    lockId: ''
-    keyId: ''
-    iceCount: 0
-    initialFillCount: 0
-  - id: R_4
-    shape: {fileID: 11400000, guid: 6746126625fa10c439f8c95749cc4133, type: 2}
-    color: {fileID: 11400000, guid: 5e241ebf44e653b88e559d520f7e2b20, type: 2}
-    startingMacroOrigin: {x: 5, y: 6}
-    startsLocked: 0
-    lockId: ''
-    keyId: ''
-    iceCount: 0
-    initialFillCount: 0
-  - id: G_4
-    shape: {fileID: 11400000, guid: 6746126625fa10c439f8c95749cc4133, type: 2}
-    color: {fileID: 11400000, guid: cbd5292069869824980827ded4b22646, type: 2}
-    startingMacroOrigin: {x: 5, y: 5}
-    startsLocked: 0
-    lockId: ''
-    keyId: ''
-    iceCount: 0
-    initialFillCount: 0
-  - id: R_5
-    shape: {fileID: 11400000, guid: 6746126625fa10c439f8c95749cc4133, type: 2}
-    color: {fileID: 11400000, guid: 5e241ebf44e653b88e559d520f7e2b20, type: 2}
-    startingMacroOrigin: {x: 5, y: 4}
-    startsLocked: 0
-    lockId: ''
-    keyId: ''
-    iceCount: 0
+    iceCount: 4
     initialFillCount: 0
   - id: Y_2
     shape: {fileID: 11400000, guid: c0de1d4ebc69b244c90bf7a1a5b421d4, type: 2}
@@ -155,37 +92,37 @@ MonoBehaviour:
     keyId: ''
     iceCount: 0
     initialFillCount: 0
-  - id: G_5
-    shape: {fileID: 11400000, guid: 6746126625fa10c439f8c95749cc4133, type: 2}
-    color: {fileID: 11400000, guid: cbd5292069869824980827ded4b22646, type: 2}
-    startingMacroOrigin: {x: 5, y: 3}
-    startsLocked: 0
-    lockId: ''
-    keyId: ''
-    iceCount: 0
-    initialFillCount: 0
   - id: Y_3
-    shape: {fileID: 11400000, guid: 6746126625fa10c439f8c95749cc4133, type: 2}
+    shape: {fileID: 11400000, guid: c0de1d4ebc69b244c90bf7a1a5b421d4, type: 2}
     color: {fileID: 11400000, guid: cbc0309327b654142927117be2d062c8, type: 2}
-    startingMacroOrigin: {x: 0, y: 2}
+    startingMacroOrigin: {x: 4, y: 6}
     startsLocked: 0
     lockId: ''
     keyId: ''
     iceCount: 0
     initialFillCount: 0
   - id: B_3
-    shape: {fileID: 11400000, guid: 6746126625fa10c439f8c95749cc4133, type: 2}
+    shape: {fileID: 11400000, guid: c0de1d4ebc69b244c90bf7a1a5b421d4, type: 2}
     color: {fileID: 11400000, guid: 237743e2efbd56d0be3cfba803810368, type: 2}
-    startingMacroOrigin: {x: 5, y: 2}
+    startingMacroOrigin: {x: 0, y: 6}
     startsLocked: 0
     lockId: ''
     keyId: ''
     iceCount: 0
     initialFillCount: 0
-  - id: B_4
-    shape: {fileID: 11400000, guid: 6746126625fa10c439f8c95749cc4133, type: 2}
-    color: {fileID: 11400000, guid: 237743e2efbd56d0be3cfba803810368, type: 2}
-    startingMacroOrigin: {x: 0, y: 1}
+  - id: G_2
+    shape: {fileID: 11400000, guid: c0de1d4ebc69b244c90bf7a1a5b421d4, type: 2}
+    color: {fileID: 11400000, guid: cbd5292069869824980827ded4b22646, type: 2}
+    startingMacroOrigin: {x: 0, y: 0}
+    startsLocked: 0
+    lockId: ''
+    keyId: ''
+    iceCount: 0
+    initialFillCount: 0
+  - id: R_2
+    shape: {fileID: 11400000, guid: c0de1d4ebc69b244c90bf7a1a5b421d4, type: 2}
+    color: {fileID: 11400000, guid: 5e241ebf44e653b88e559d520f7e2b20, type: 2}
+    startingMacroOrigin: {x: 4, y: 0}
     startsLocked: 0
     lockId: ''
     keyId: ''
@@ -194,16 +131,34 @@ MonoBehaviour:
   - id: Y_4
     shape: {fileID: 11400000, guid: 6746126625fa10c439f8c95749cc4133, type: 2}
     color: {fileID: 11400000, guid: cbc0309327b654142927117be2d062c8, type: 2}
-    startingMacroOrigin: {x: 5, y: 1}
+    startingMacroOrigin: {x: 0, y: 4}
     startsLocked: 0
     lockId: ''
     keyId: ''
     iceCount: 0
     initialFillCount: 0
-  - id: Y_5
+  - id: B_4
     shape: {fileID: 11400000, guid: 6746126625fa10c439f8c95749cc4133, type: 2}
-    color: {fileID: 11400000, guid: cbc0309327b654142927117be2d062c8, type: 2}
-    startingMacroOrigin: {x: 0, y: 0}
+    color: {fileID: 11400000, guid: 237743e2efbd56d0be3cfba803810368, type: 2}
+    startingMacroOrigin: {x: 0, y: 3}
+    startsLocked: 0
+    lockId: ''
+    keyId: ''
+    iceCount: 0
+    initialFillCount: 0
+  - id: G_3
+    shape: {fileID: 11400000, guid: 6746126625fa10c439f8c95749cc4133, type: 2}
+    color: {fileID: 11400000, guid: cbd5292069869824980827ded4b22646, type: 2}
+    startingMacroOrigin: {x: 0, y: 2}
+    startsLocked: 0
+    lockId: ''
+    keyId: ''
+    iceCount: 0
+    initialFillCount: 0
+  - id: R_3
+    shape: {fileID: 11400000, guid: 6746126625fa10c439f8c95749cc4133, type: 2}
+    color: {fileID: 11400000, guid: 5e241ebf44e653b88e559d520f7e2b20, type: 2}
+    startingMacroOrigin: {x: 0, y: 1}
     startsLocked: 0
     lockId: ''
     keyId: ''
@@ -212,16 +167,34 @@ MonoBehaviour:
   - id: B_5
     shape: {fileID: 11400000, guid: 6746126625fa10c439f8c95749cc4133, type: 2}
     color: {fileID: 11400000, guid: 237743e2efbd56d0be3cfba803810368, type: 2}
-    startingMacroOrigin: {x: 1, y: 0}
+    startingMacroOrigin: {x: 5, y: 4}
     startsLocked: 0
     lockId: ''
     keyId: ''
     iceCount: 0
     initialFillCount: 0
-  - id: Y_6
+  - id: Y_5
     shape: {fileID: 11400000, guid: 6746126625fa10c439f8c95749cc4133, type: 2}
     color: {fileID: 11400000, guid: cbc0309327b654142927117be2d062c8, type: 2}
-    startingMacroOrigin: {x: 2, y: 0}
+    startingMacroOrigin: {x: 5, y: 3}
+    startsLocked: 0
+    lockId: ''
+    keyId: ''
+    iceCount: 0
+    initialFillCount: 0
+  - id: R_4
+    shape: {fileID: 11400000, guid: 6746126625fa10c439f8c95749cc4133, type: 2}
+    color: {fileID: 11400000, guid: 5e241ebf44e653b88e559d520f7e2b20, type: 2}
+    startingMacroOrigin: {x: 5, y: 2}
+    startsLocked: 0
+    lockId: ''
+    keyId: ''
+    iceCount: 0
+    initialFillCount: 0
+  - id: G_4
+    shape: {fileID: 11400000, guid: 6746126625fa10c439f8c95749cc4133, type: 2}
+    color: {fileID: 11400000, guid: cbd5292069869824980827ded4b22646, type: 2}
+    startingMacroOrigin: {x: 5, y: 1}
     startsLocked: 0
     lockId: ''
     keyId: ''
@@ -230,25 +203,16 @@ MonoBehaviour:
   - id: B_6
     shape: {fileID: 11400000, guid: 6746126625fa10c439f8c95749cc4133, type: 2}
     color: {fileID: 11400000, guid: 237743e2efbd56d0be3cfba803810368, type: 2}
-    startingMacroOrigin: {x: 3, y: 0}
+    startingMacroOrigin: {x: 2, y: 0}
     startsLocked: 0
     lockId: ''
     keyId: ''
     iceCount: 0
     initialFillCount: 0
-  - id: Y_7
+  - id: Y_6
     shape: {fileID: 11400000, guid: 6746126625fa10c439f8c95749cc4133, type: 2}
     color: {fileID: 11400000, guid: cbc0309327b654142927117be2d062c8, type: 2}
-    startingMacroOrigin: {x: 4, y: 0}
-    startsLocked: 0
-    lockId: ''
-    keyId: ''
-    iceCount: 0
-    initialFillCount: 0
-  - id: B_7
-    shape: {fileID: 11400000, guid: 6746126625fa10c439f8c95749cc4133, type: 2}
-    color: {fileID: 11400000, guid: 237743e2efbd56d0be3cfba803810368, type: 2}
-    startingMacroOrigin: {x: 5, y: 0}
+    startingMacroOrigin: {x: 3, y: 0}
     startsLocked: 0
     lockId: ''
     keyId: ''
@@ -1183,15 +1147,15 @@ MonoBehaviour:
     cell: {x: 23, y: 38}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: cbd5292069869824980827ded4b22646, type: 2}
+  - color: {fileID: 11400000, guid: 237743e2efbd56d0be3cfba803810368, type: 2}
     cell: {x: 0, y: 39}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: cbd5292069869824980827ded4b22646, type: 2}
+  - color: {fileID: 11400000, guid: 237743e2efbd56d0be3cfba803810368, type: 2}
     cell: {x: 1, y: 39}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: cbd5292069869824980827ded4b22646, type: 2}
+  - color: {fileID: 11400000, guid: 237743e2efbd56d0be3cfba803810368, type: 2}
     cell: {x: 2, y: 39}
     specialType: 0
     keyId: ''
@@ -1231,15 +1195,15 @@ MonoBehaviour:
     cell: {x: 11, y: 39}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: 5e241ebf44e653b88e559d520f7e2b20, type: 2}
+  - color: {fileID: 11400000, guid: cbc0309327b654142927117be2d062c8, type: 2}
     cell: {x: 12, y: 39}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: 5e241ebf44e653b88e559d520f7e2b20, type: 2}
+  - color: {fileID: 11400000, guid: cbc0309327b654142927117be2d062c8, type: 2}
     cell: {x: 13, y: 39}
     specialType: 0
     keyId: ''
-  - color: {fileID: 11400000, guid: 5e241ebf44e653b88e559d520f7e2b20, type: 2}
+  - color: {fileID: 11400000, guid: cbc0309327b654142927117be2d062c8, type: 2}
     cell: {x: 14, y: 39}
     specialType: 0
     keyId: ''
@@ -1853,6 +1817,54 @@ MonoBehaviour:
     keyId: ''
   - color: {fileID: 11400000, guid: 5e241ebf44e653b88e559d520f7e2b20, type: 2}
     cell: {x: 23, y: 45}
+    specialType: 0
+    keyId: ''
+  - color: {fileID: 11400000, guid: cbd5292069869824980827ded4b22646, type: 2}
+    cell: {x: 3, y: 46}
+    specialType: 0
+    keyId: ''
+  - color: {fileID: 11400000, guid: cbd5292069869824980827ded4b22646, type: 2}
+    cell: {x: 4, y: 46}
+    specialType: 0
+    keyId: ''
+  - color: {fileID: 11400000, guid: cbd5292069869824980827ded4b22646, type: 2}
+    cell: {x: 5, y: 46}
+    specialType: 0
+    keyId: ''
+  - color: {fileID: 11400000, guid: cbd5292069869824980827ded4b22646, type: 2}
+    cell: {x: 6, y: 46}
+    specialType: 0
+    keyId: ''
+  - color: {fileID: 11400000, guid: cbd5292069869824980827ded4b22646, type: 2}
+    cell: {x: 7, y: 46}
+    specialType: 0
+    keyId: ''
+  - color: {fileID: 11400000, guid: cbd5292069869824980827ded4b22646, type: 2}
+    cell: {x: 8, y: 46}
+    specialType: 0
+    keyId: ''
+  - color: {fileID: 11400000, guid: 5e241ebf44e653b88e559d520f7e2b20, type: 2}
+    cell: {x: 15, y: 46}
+    specialType: 0
+    keyId: ''
+  - color: {fileID: 11400000, guid: 5e241ebf44e653b88e559d520f7e2b20, type: 2}
+    cell: {x: 16, y: 46}
+    specialType: 0
+    keyId: ''
+  - color: {fileID: 11400000, guid: 5e241ebf44e653b88e559d520f7e2b20, type: 2}
+    cell: {x: 17, y: 46}
+    specialType: 0
+    keyId: ''
+  - color: {fileID: 11400000, guid: 5e241ebf44e653b88e559d520f7e2b20, type: 2}
+    cell: {x: 18, y: 46}
+    specialType: 0
+    keyId: ''
+  - color: {fileID: 11400000, guid: 5e241ebf44e653b88e559d520f7e2b20, type: 2}
+    cell: {x: 19, y: 46}
+    specialType: 0
+    keyId: ''
+  - color: {fileID: 11400000, guid: 5e241ebf44e653b88e559d520f7e2b20, type: 2}
+    cell: {x: 20, y: 46}
     specialType: 0
     keyId: ''
   palette:
