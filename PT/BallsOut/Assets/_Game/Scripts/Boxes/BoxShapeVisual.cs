@@ -144,16 +144,18 @@ namespace BallsOut
             return mesh;
         }
 
-        // Selection outline: the box profile pushed out by a rim width and lifted over the lip,
-        // drawn back faces only so it shows as a band around the box silhouette.
+        // Selection outline: only the outer wall pushed out by a rim width, drawn back faces only so
+        // it shows as a band around the box silhouette. Its inner side drops straight down inside the
+        // wall (between the outer face at 0.025 and the inner face at 0.105) and stays under the lip,
+        // so no part of the shell can show inside the box cavity.
         private static readonly Dictionary<BoxShapeDefinition, Mesh> OutlineMeshes = new Dictionary<BoxShapeDefinition, Mesh>();
-        private const float OutlineWidth = 0.045f;
+        private const float OutlineWidth = 0.03f;
         private static readonly Vector2[] OutlineProfile =
         {
             new Vector2(0.049f - OutlineWidth, 0.004f), new Vector2(0.025f - OutlineWidth, 0.024f),
-            new Vector2(0.025f - OutlineWidth, 0.27f), new Vector2(0.049f - OutlineWidth, 0.306f),
-            new Vector2(0.081f + OutlineWidth, 0.306f), new Vector2(0.105f + OutlineWidth, 0.27f),
-            new Vector2(0.105f + OutlineWidth, 0.084f), new Vector2(0.129f + OutlineWidth, 0.048f)
+            new Vector2(0.025f - OutlineWidth, 0.266f), new Vector2(0.049f - OutlineWidth, 0.29f),
+            new Vector2(0.06f, 0.286f), new Vector2(0.065f, 0.27f),
+            new Vector2(0.065f, 0.01f)
         };
         private static Material outlineMaterial;
 
@@ -171,7 +173,10 @@ namespace BallsOut
                 Shader shader = Shader.Find("Balls Out/Box Outline")
                     ?? Shader.Find("Universal Render Pipeline/Unlit")
                     ?? Shader.Find("Unlit/Color");
-                outlineMaterial = new Material(shader) { name = "Box Outline", color = Color.white };
+                // Soft cream to warm gold: reads clearly on the purple board without a harsh white glare.
+                outlineMaterial = new Material(shader) { name = "Box Outline", color = new Color(1f, 0.95f, 0.8f) };
+                if (outlineMaterial.HasProperty("_BottomColor"))
+                    outlineMaterial.SetColor("_BottomColor", new Color(1f, 0.76f, 0.42f));
             }
             Placement(registry, out float elevation, out float depthScale, out _);
             var visual = new GameObject("Box Outline", typeof(MeshFilter), typeof(MeshRenderer));
