@@ -149,7 +149,7 @@ namespace BallsOut
         // wall (between the outer face at 0.025 and the inner face at 0.105) and stays under the lip,
         // so no part of the shell can show inside the box cavity.
         private static readonly Dictionary<BoxShapeDefinition, Mesh> OutlineMeshes = new Dictionary<BoxShapeDefinition, Mesh>();
-        private const float OutlineWidth = 0.03f;
+        private const float OutlineWidth = 0.04f;
         private static readonly Vector2[] OutlineProfile =
         {
             new Vector2(0.049f - OutlineWidth, 0.004f), new Vector2(0.025f - OutlineWidth, 0.024f),
@@ -173,10 +173,9 @@ namespace BallsOut
                 Shader shader = Shader.Find("Balls Out/Box Outline")
                     ?? Shader.Find("Universal Render Pipeline/Unlit")
                     ?? Shader.Find("Unlit/Color");
-                // Soft cream to warm gold: reads clearly on the purple board without a harsh white glare.
-                outlineMaterial = new Material(shader) { name = "Box Outline", color = new Color(1f, 0.95f, 0.8f) };
+                outlineMaterial = new Material(shader) { name = "Box Outline", color = Color.white };
                 if (outlineMaterial.HasProperty("_BottomColor"))
-                    outlineMaterial.SetColor("_BottomColor", new Color(1f, 0.76f, 0.42f));
+                    outlineMaterial.SetColor("_BottomColor", Color.white);
             }
             Placement(registry, out float elevation, out float depthScale, out _);
             var visual = new GameObject("Box Outline", typeof(MeshFilter), typeof(MeshRenderer));

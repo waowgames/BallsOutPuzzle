@@ -110,8 +110,13 @@ namespace BallsOut
                 while (cells.Contains(new Vector2Int(cell.x, maxZ + 1))) maxZ++;
                 int columns = resolution * (maxX - minX + 1) + seam * (maxX - minX);
                 int rows = resolution * (maxZ - minZ + 1) + seam * (maxZ - minZ);
-                float startX = (minX + maxX) * cellSize * 0.5f - (columns - 1) * slotSpacing * 0.5f;
-                float startZ = (minZ + maxZ) * cellSize * 0.5f - (rows - 1) * slotSpacing * 0.5f + 0.01f * cellSize;
+                // Unseamed runs leave the seams between cells empty, so packing them at the cell pitch
+                // bunches the balls in the middle of a long box. Stretch each run across its interior
+                // instead (the walls take 1 - FillInterior of a cell in total); single cells are unchanged.
+                float spacingX = Mathf.Max(slotSpacing, (maxX - minX + FillInterior) * cellSize / columns);
+                float spacingZ = Mathf.Max(slotSpacing, (maxZ - minZ + FillInterior) * cellSize / rows);
+                float startX = (minX + maxX) * cellSize * 0.5f - (columns - 1) * spacingX * 0.5f;
+                float startZ = (minZ + maxZ) * cellSize * 0.5f - (rows - 1) * spacingZ * 0.5f + 0.01f * cellSize;
                 int startColumn = (cell.x - minX) * stride;
                 int startRow = (cell.y - minZ) * stride;
                 bool right = seam != 0 && cells.Contains(cell + Vector2Int.right);
@@ -127,8 +132,8 @@ namespace BallsOut
                         FillSlots[slot++] = seamed
                             ? new Vector3(cell.x * cellSize + cellOffset + column * slotSpacing, 0f,
                                 cell.y * cellSize + cellOffset + row * slotSpacing + 0.01f * cellSize)
-                            : new Vector3(startX + (startColumn + column) * slotSpacing, 0f,
-                                startZ + (startRow + row) * slotSpacing);
+                            : new Vector3(startX + (startColumn + column) * spacingX, 0f,
+                                startZ + (startRow + row) * spacingZ);
                     }
             }
             // The game camera looks down with screen up along local +Z: fill row by row, left to right.

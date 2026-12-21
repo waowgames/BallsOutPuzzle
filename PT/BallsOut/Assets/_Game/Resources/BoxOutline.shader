@@ -2,8 +2,8 @@ Shader "Balls Out/Box Outline"
 {
     Properties
     {
-        _Color ("Top Color", Color) = (1, 0.95, 0.8, 1)
-        _BottomColor ("Bottom Color", Color) = (1, 0.76, 0.42, 1)
+        _Color ("Top Color", Color) = (1, 1, 1, 1)
+        _BottomColor ("Bottom Color", Color) = (1, 1, 1, 1)
         _Height ("Rim Height (object units)", Float) = 0.29
     }
     SubShader
